@@ -24,6 +24,10 @@ replay_pid*
 # NeoForge dev runs (worlds, logs, configs)
 run/
 
+# locally generated screenshot baselines
+# commonly differ per machine
+tests/local-baselines/
+
 # IDE project files (dot-prefixed ones are covered by `.*`)
 .settings/
 .classpath

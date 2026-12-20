@@ -1,7 +1,23 @@
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.charset.StandardCharsets
+import java.util.UUID
+import net.minecheck.gradle.LaunchDescriptor
+import net.minecheck.gradle.MinecheckLifecyclePlugin
+import net.minecheck.gradle.MinecheckLifecycleTest
+import net.minecheck.gradle.MinecheckScreenshotBaselines
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileCollection
+import org.gradle.api.provider.MapProperty
+import org.gradle.api.tasks.Sync
+
 plugins {
     java
     id("net.neoforged.moddev") version "2.0.148"
     id("com.diffplug.spotless") version "8.10.2"
+    id("net.minecheck")
 }
 
 val modId = providers.gradleProperty("mod_id").get()
@@ -120,9 +136,11 @@ neoForge {
     runs {
         register("client") {
             client()
+            gameDirectory.set(layout.projectDirectory.dir("run"))
         }
         register("server") {
             server()
+            gameDirectory.set(layout.projectDirectory.dir("run/server"))
         }
     }
 
@@ -131,11 +149,17 @@ neoForge {
             sourceSet(sourceSets.main.get())
         }
     }
+
+    unitTest {
+        enable()
+        testedMod = mods.named(modId)
+    }
 }
 
 neoForge.addModdingDependenciesTo(common)
 neoForge.addModdingDependenciesTo(neoforge)
 modules.forEach { module -> neoForge.addModdingDependenciesTo(module) }
+neoForge.addModdingDependenciesTo(sourceSets.test.get())
 
 dependencies {
     implementation(compactMachinesMod)
@@ -145,6 +169,13 @@ dependencies {
     runtimeOnly("mezz.jei:jei-1.21.1-neoforge:$jeiVersion")
     compileOnly("maven.modrinth:jade:$jadeVersion")
     runtimeOnly("maven.modrinth:jade:$jadeVersion")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 modules.forEach { module ->
@@ -226,7 +257,21 @@ val ensureDevDeps = tasks.register("ensureDevDeps") {
     }
 }
 
-tasks.matching { it.name in setOf("compileJava", "runClient", "runServer", "build") }
+val minecheckTasks =
+    setOf(
+        "test",
+        "build",
+        "minecheckTest",
+        "minecheckTestConfirm",
+        "minecheckShots",
+        "minecheckShotsConfirm",
+        "minecheckShotsWrite",
+        "generateLocalBaselines",
+        "minecheckClientLaunch",
+        "minecheckServerLaunch",
+    )
+
+tasks.matching { it.name in minecheckTasks + setOf("compileJava", "runClient", "runServer") }
     .configureEach { dependsOn(ensureDevDeps) }
 
 spotless {
@@ -240,13 +285,327 @@ spotless {
     }
 }
 
-tasks.processResources {
-    val expansions = mapOf(
-        "mod_version" to modVersion,
-        "minecraft_version" to minecraftVersion,
-        "neo_version" to neoVersion,
-    )
+val minecheckRunDir = layout.projectDirectory.dir("run")
+val minecheckServerRunDir = layout.projectDirectory.dir("run/server")
+val minecheckScriptsDir = layout.projectDirectory.dir("tests/scripts")
+val minecheckWorld = "dev_minecheck"
+val minecheckPlayer = "Dev"
+val minecheckVersion = providers.gradleProperty("minecheck_version").get()
+val minecheckModName = "MineCheck-neoforge-$minecraftVersion-$minecheckVersion.jar"
+val minecheckModUrl =
+    "https://github.com/kirjorjos/Minecheck/releases/download/v$minecheckVersion/$minecheckModName"
+val minecheckModJar = layout.buildDirectory.file("minecheck/mods/$minecheckModName")
 
-    inputs.properties(expansions)
-    filesMatching("META-INF/neoforge.mods.toml") { expand(expansions) }
+val ensureMinecheckMod = tasks.register("ensureMinecheckMod") {
+    group = "build"
+    description =
+        "Downloads the Minecheck mod jar for the Minecheck suite, outside the normal run mod folders."
+
+    outputs.file(minecheckModJar)
+
+    doLast {
+        val target = minecheckModJar.get().asFile
+        if (target.isFile && target.length() > 0L) return@doLast
+
+        val request =
+            HttpRequest.newBuilder(URI(minecheckModUrl))
+                .header("User-Agent", "compacttunnels-gradle")
+                .GET()
+                .build()
+        val response =
+            HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build()
+                .send(request, HttpResponse.BodyHandlers.ofByteArray())
+        if (response.statusCode() != 200) {
+            throw GradleException(
+                "Could not download $minecheckModUrl (HTTP ${response.statusCode()}). " +
+                    "Check that the Minecheck $minecheckVersion release exists and that the " +
+                    "network is reachable."
+            )
+        }
+        val bytes = response.body()
+        if (bytes.size < 4 || bytes[0] != 'P'.code.toByte() || bytes[1] != 'K'.code.toByte()) {
+            throw GradleException("Downloaded $minecheckModUrl is not a jar.")
+        }
+
+        target.parentFile.mkdirs()
+        target.writeBytes(bytes)
+        logger.lifecycle("Downloaded ${target.name} into ${target.parentFile}")
+    }
+}
+
+tasks.matching { it.name in minecheckTasks }
+    .configureEach { dependsOn(ensureMinecheckMod) }
+
+fun registerLaunchDescriptor(
+    taskName: String,
+    runTask: String,
+    descriptorName: String,
+    taskDescription: String,
+) {
+    tasks.register(taskName) {
+        group = "minecheck"
+        description = taskDescription
+
+        dependsOn(tasks.named(runTask).get().dependsOn)
+        dependsOn(tasks.named("classes"))
+        dependsOn(ensureMinecheckMod)
+
+        val out = layout.buildDirectory.file("minecheck/$descriptorName")
+        outputs.file(out)
+
+        doLast {
+            val run = tasks.named(runTask).get() as JavaExec
+
+            val runType = run.javaClass
+            val classpath =
+                runType.getMethod("getClasspathProvider").invoke(run) as FileCollection
+            val gameDir =
+                (runType.getMethod("getGameDirectory").invoke(run) as DirectoryProperty)
+                    .get()
+                    .asFile
+            @Suppress("UNCHECKED_CAST")
+            val extraEnv =
+                (runType.getMethod("getEnvironmentProperty").invoke(run) as MapProperty<String, String>)
+                    .get()
+
+            val environment =
+                run.environment.mapValues { (_, value) -> value?.toString() ?: "" } + extraEnv
+
+            val jvmArgumentProviders = run.jvmArgumentProviders.flatMap { it.asArguments() }
+            val programArgumentProviders = run.argumentProviders.flatMap { it.asArguments() }
+            val minecheckEntry = "minecheck%%${minecheckModJar.get().asFile.absolutePath}"
+            val jvmArgs =
+                (run.jvmArgs.orEmpty() + jvmArgumentProviders).let { args ->
+                    if (args.any { it.startsWith("-Dfml.modFolders=") }) {
+                        args.map { arg ->
+                            if (arg.startsWith("-Dfml.modFolders=")) "$arg:$minecheckEntry" else arg
+                        }
+                    } else {
+                        args + "-Dfml.modFolders=$minecheckEntry"
+                    }
+                }
+
+            val fields =
+                linkedMapOf(
+                    "classpath" to classpath.asPath,
+                    "javaExecutable" to
+                        run.javaLauncher.get().executablePath.asFile.absolutePath,
+                    "mainClass" to run.mainClass.get(),
+                    "args" to
+                        LaunchDescriptor.joinList(run.args.orEmpty() + programArgumentProviders),
+                    "jvmArgs" to LaunchDescriptor.joinList(jvmArgs),
+                    "systemProperties" to
+                        LaunchDescriptor.joinList(
+                            run.systemProperties.map { (key, value) -> "$key=${value ?: ""}" }
+                        ),
+                    "environment" to LaunchDescriptor.encodeEnvironment(environment),
+                    "workingDir" to gameDir.absolutePath,
+                )
+
+            out.get().asFile.parentFile.mkdirs()
+            out.get().asFile.writeText(
+                fields.entries.joinToString(separator = "") { (key, value) -> "$key=$value\n" }
+            )
+        }
+    }
+}
+
+registerLaunchDescriptor(
+    "minecheckClientLaunch",
+    "runClient",
+    "client-launch.txt",
+    "Writes the dev client's launch descriptor for the Minecheck lifecycle test.",
+)
+
+registerLaunchDescriptor(
+    "minecheckServerLaunch",
+    "runServer",
+    "server-launch.txt",
+    "Writes the dedicated server's launch descriptor. For a server, the suite starts itself.",
+)
+
+val minecheckServerOps = tasks.register("minecheckServerOps") {
+    group = "minecheck"
+    description =
+        "Stages ops.json (the dev player, level 4) into the Minecheck server-start template."
+
+    val out = layout.buildDirectory.file("minecheck/server-start/ops.json")
+    outputs.file(out)
+
+    val name = minecheckPlayer
+    doLast {
+        val id = UUID.nameUUIDFromBytes("OfflinePlayer:$name".toByteArray(StandardCharsets.UTF_8))
+        val entry =
+            """[{"uuid":"$id","name":"$name","level":4,"bypassesPlayerLimit":true}]"""
+        out.get().asFile.parentFile.mkdirs()
+        out.get().asFile.writeText(entry + "\n")
+    }
+}
+
+fun configureMinecheckSuite(task: MinecheckLifecycleTest) {
+    task.group = "verification"
+    task.description =
+        "Runs the in-world Minecheck suite (tests/scripts) against the dev client, then the dedicated server it starts."
+
+    task.dependsOn(minecheckServerOps)
+
+    task.loaderTask = ":runClient"
+    task.script = "coordinator.lua"
+    task.coordinator = "coordinator.lua"
+    task.scriptsDir = minecheckScriptsDir.asFile.absolutePath
+    task.runDir = minecheckRunDir.asFile.absolutePath
+    task.serverRunDir = minecheckServerRunDir.asFile.absolutePath
+    task.worldName = minecheckWorld
+    task.playerName = minecheckPlayer
+    task.verdictTimeout.set(45)
+    task.xvfbRun = true
+    task.visible.set(!providers.environmentVariable("CI").isPresent)
+    task.resultFile.set(minecheckRunDir.file("config/minecheck/run-result.json"))
+
+    task.screenshotProfile = true
+    task.cleanScreenshots = true
+    task.screenshotWidth.set(854)
+    task.screenshotHeight.set(480)
+    task.screenshotGuiScale.set(2)
+    task.screenshotScale.set(1.0)
+    task.screenshotChatVisible.set(false)
+    task.outputs.upToDateWhen { false }
+}
+
+fun wireMinecheckSuite(task: MinecheckLifecycleTest) {
+    MinecheckLifecyclePlugin.wireLaunchDescriptor(
+        project,
+        ":runClient",
+        "minecheckClientLaunch",
+        "client-launch.txt",
+        task.clientLaunchFile,
+        task,
+    )
+    MinecheckLifecyclePlugin.wireLaunchDescriptor(
+        project,
+        ":runServer",
+        "minecheckServerLaunch",
+        "server-launch.txt",
+        task.serverLaunchFile,
+        task,
+    )
+}
+
+val minecheckTestTask =
+    tasks.register<MinecheckLifecycleTest>("minecheckTest") {
+        configureMinecheckSuite(this)
+    }
+
+wireMinecheckSuite(minecheckTestTask.get())
+
+tasks.named("test") {
+    dependsOn("minecheckShots")
+}
+
+val minecheckShotsManifest =
+    layout.buildDirectory.file("minecheck/shots-report/neoforge.jsonl")
+val minecheckShotsReportFile =
+    layout.buildDirectory.file("minecheck/shots-report/neoforge.txt")
+val minecheckFirstCapturesDir =
+    layout.buildDirectory.dir("minecheck/shots-report/first-captures")
+
+fun minecheckManifestHasEntries(): Boolean {
+    val file = minecheckShotsManifest.get().asFile
+    return file.isFile && file.readLines().any { it.isNotBlank() }
+}
+
+fun configureScreenshotTask(
+    task: MinecheckScreenshotBaselines,
+    reportPass: Boolean,
+    compareFirstCaptures: Boolean,
+    updateBaselines: Boolean,
+) {
+    task.group = "verification"
+    task.getLoader().set("neoforge")
+    task.getMinecraftVersion().set(minecraftVersion)
+    task.capturesDir.set(minecheckRunDir.dir("screenshots"))
+    task.baselinesDir.set(layout.projectDirectory.dir("tests/baselines"))
+    task.localBaselinesDir.set(layout.projectDirectory.dir("tests/local-baselines"))
+    task.ciMode.set(
+        providers
+            .gradleProperty("minecheck.baselines")
+            .map { it.trim().equals("ci", ignoreCase = true) }
+            .orElse(false)
+    )
+    task.report.set(reportPass)
+    task.reportFile.set(minecheckShotsReportFile)
+    task.manifestFile.set(minecheckShotsManifest)
+    if (compareFirstCaptures) {
+        task.compareDir.set(minecheckFirstCapturesDir)
+    }
+    task.update.set(updateBaselines)
+}
+
+val minecheckShotsReport =
+    tasks.register<MinecheckScreenshotBaselines>("minecheckShotsReport") {
+        description =
+            "Compares the suite's screenshots against this machine's baseline tree and records any mismatches without writing."
+        dependsOn(minecheckTestTask)
+        configureScreenshotTask(this, reportPass = true, compareFirstCaptures = false, updateBaselines = false)
+    }
+
+val minecheckStashCaptures = tasks.register<Sync>("minecheckStashCaptures") {
+    from(minecheckRunDir.dir("screenshots"))
+    into(layout.buildDirectory.dir("minecheck/shots-report/first-captures/neoforge"))
+    dependsOn(minecheckShotsReport)
+    onlyIf { minecheckManifestHasEntries() }
+}
+
+val minecheckTestConfirm =
+    tasks.register<MinecheckLifecycleTest>("minecheckTestConfirm") {
+        configureMinecheckSuite(this)
+        dependsOn(minecheckStashCaptures)
+        onlyIf { minecheckManifestHasEntries() }
+    }
+
+wireMinecheckSuite(minecheckTestConfirm.get())
+
+val minecheckShotsConfirm =
+    tasks.register<MinecheckScreenshotBaselines>("minecheckShotsConfirm") {
+        description =
+            "Compares the second capture against the first for the captures that differed, failing if they are not identical."
+        dependsOn(minecheckTestConfirm)
+        configureScreenshotTask(this, reportPass = false, compareFirstCaptures = true, updateBaselines = false)
+        onlyIf { minecheckManifestHasEntries() }
+    }
+
+val minecheckShotsWrite =
+    tasks.register<MinecheckScreenshotBaselines>("minecheckShotsWrite") {
+        description =
+            "Writes the confirmed captures into this machine's baseline tree."
+        dependsOn(minecheckShotsConfirm)
+        configureScreenshotTask(this, reportPass = false, compareFirstCaptures = false, updateBaselines = true)
+        onlyIf { minecheckManifestHasEntries() }
+    }
+
+tasks.register("minecheckShots") {
+    group = "verification"
+    description =
+        "Captures the suite's screenshots, compares them against this machine's baseline tree, and confirms changed captures with a second capture before writing them."
+    dependsOn(minecheckShotsWrite)
+}
+
+tasks.register("generateLocalBaselines") {
+    group = "verification"
+    description =
+        "Runs the baseline flow and writes this machine's confirmed captures to tests/local-baselines."
+    dependsOn("minecheckShots")
+}
+
+tasks.processResources {
+        val expansions = mapOf(
+            "mod_version" to modVersion,
+            "minecraft_version" to minecraftVersion,
+            "neo_version" to neoVersion,
+        )
+
+        inputs.properties(expansions)
+        filesMatching("META-INF/neoforge.mods.toml") { expand(expansions) }
 }
