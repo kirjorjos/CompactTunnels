@@ -33,6 +33,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.compacttunnels]]
+modId = "mekanism"
+type = "optional"
+versionRange = "[10,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.compacttunnels]]
 modId = "jade"
 type = "optional"
 versionRange = "[15,)"

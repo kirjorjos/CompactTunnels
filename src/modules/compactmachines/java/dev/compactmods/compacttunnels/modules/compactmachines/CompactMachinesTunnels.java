@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -104,6 +105,10 @@ public final class CompactMachinesTunnels {
         Capabilities.EnergyStorage.BLOCK,
         Machines.BlockEntities.MACHINE.get(),
         MachineOutsideEnd::energyHandler);
+
+    if (ModList.get().isLoaded("mekanism")) {
+      MekanismChemicalCompat.registerCapabilities(event);
+    }
   }
 
   private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {

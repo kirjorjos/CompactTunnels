@@ -6,6 +6,7 @@ import dev.compactmods.compacttunnels.common.TunnelConstants;
 import dev.compactmods.compacttunnels.modules.compactmachines.CompactMachinesTunnels;
 import dev.compactmods.compacttunnels.modules.compactmachines.TunnelClientConfig;
 import dev.compactmods.compacttunnels.modules.compactmachines.TunnelNetwork;
+import dev.compactmods.compacttunnels.modules.compactmachines.TunnelServerConfig;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -26,6 +27,7 @@ public final class CompactTunnels {
     modBus.addListener(TunnelNetwork::register);
 
     container.registerConfig(ModConfig.Type.CLIENT, TunnelClientConfig.SPEC);
+    container.registerConfig(ModConfig.Type.SERVER, TunnelServerConfig.SPEC);
 
     if (FMLEnvironment.dist == Dist.CLIENT) {
       ClientSetup.registerConfigScreen(container);

@@ -21,6 +21,9 @@ local TESTS = {
   "testEnergyCapability.lua",
   "testMachineFluidCapability.lua",
   "testMachineEnergyCapability.lua",
+  "testChemicalCapability.lua",
+  "testMachineChemicalCapability.lua",
+  "testRadioactiveChemicalCapability.lua",
 }
 
 local TEST_SECONDS = 300
@@ -36,6 +39,9 @@ local PHASE_EXPECTED_SECONDS = {
   ["testMachineTooltipNoGhost.lua"] = 30,
   ["testMachineEnergyCapability.lua"] = 25,
   ["testMachineFluidCapability.lua"] = 30,
+  ["testChemicalCapability.lua"] = 30,
+  ["testMachineChemicalCapability.lua"] = 30,
+  ["testRadioactiveChemicalCapability.lua"] = 60,
   ["testTunnelNeighborUpdate.lua"] = 20,
   ["testPickupTunnel.lua"] = 20,
   ["testSurvivalPlacement.lua"] = 20,

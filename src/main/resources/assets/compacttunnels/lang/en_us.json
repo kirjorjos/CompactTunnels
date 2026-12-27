@@ -11,6 +11,8 @@
   "config.jade.plugin_compacttunnels.tunnel_line": "Tunnel connection lines",
   "config.compacttunnels.tooltip": "Tooltip",
   "config.compacttunnels.tooltip.ghost_block": "Tunneled tooltip",
+  "config.compacttunnels.chemicals": "Chemicals",
+  "config.compacttunnels.chemicals.allow_radioactive": "Enable radioactive chemicals",
   "compacttunnels.jade.current_face": "Current Face: %s",
   "compacttunnels.jade.current_face_used": "Current Face: %1$s (%2$s/%3$s used)",
   "compacttunnels.jade.connected_empty": "Connected side empty",

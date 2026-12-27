@@ -27,6 +27,7 @@ val neoVersion = providers.gradleProperty("neo_version").get()
 val mekanismVersion = providers.gradleProperty("mekanism_version").get()
 val jeiVersion = providers.gradleProperty("jei_version").get()
 val jadeVersion = providers.gradleProperty("jade_version").get()
+val modmenuVersion = providers.gradleProperty("modmenu_version").get()
 
 group = "dev.compactmods.$modId"
 version = modVersion
@@ -137,6 +138,9 @@ neoForge {
         register("client") {
             client()
             gameDirectory.set(layout.projectDirectory.dir("run"))
+            additionalRuntimeClasspathConfiguration.dependencies.add(
+                project.dependencies.create("maven.modrinth:mod-menu-neoforge-edition:$modmenuVersion")
+            )
         }
         register("server") {
             server()
@@ -165,6 +169,7 @@ dependencies {
     implementation(compactMachinesMod)
     compileOnly(compactMachinesApi)
 
+    compileOnly("mekanism:Mekanism:$mekanismVersion")
     runtimeOnly("mekanism:Mekanism:$mekanismVersion")
     runtimeOnly("mezz.jei:jei-1.21.1-neoforge:$jeiVersion")
     compileOnly("maven.modrinth:jade:$jadeVersion")

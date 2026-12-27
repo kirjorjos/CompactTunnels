@@ -16,7 +16,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 public class CapabilityTunnelBlockEntity extends BlockEntity {
 
   @FunctionalInterface
-  private interface FarLookup<T> {
+  interface FarLookup<T> {
     @Nullable T find(ServerLevel level, BlockPos pos, Direction side);
   }
 
@@ -52,7 +52,7 @@ public class CapabilityTunnelBlockEntity extends BlockEntity {
             farLevel.getCapability(Capabilities.EnergyStorage.BLOCK, pos, querySide));
   }
 
-  @Nullable private <T> T acrossWall(FarLookup<T> lookup) {
+  @Nullable <T> T acrossWall(FarLookup<T> lookup) {
     if (!(level instanceof ServerLevel)) {
       return null;
     }

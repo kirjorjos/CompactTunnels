@@ -1,5 +1,6 @@
 package dev.compactmods.compacttunnels.modules.compactmachines;
 
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.logging.LogUtils;
@@ -64,7 +65,32 @@ public final class DevRoomSeedCommand {
                                                         + exception.getMessage()));
                                             return 0;
                                           }
-                                        }))));
+                                        })))
+                    .then(
+                        Commands.literal("config")
+                            .then(
+                                Commands.literal("chemicals")
+                                    .then(
+                                        Commands.literal("allow_radioactive")
+                                            .then(
+                                                Commands.argument("value", BoolArgumentType.bool())
+                                                    .executes(
+                                                        ctx -> {
+                                                          final boolean value =
+                                                              BoolArgumentType.getBool(
+                                                                  ctx, "value");
+                                                          TunnelServerConfig
+                                                              .setAllowRadioactiveChemicals(value);
+                                                          ctx.getSource()
+                                                              .sendSuccess(
+                                                                  () ->
+                                                                      Component.literal(
+                                                                          "Allow radioactive"
+                                                                              + " chemicals: "
+                                                                              + value),
+                                                                  false);
+                                                          return 1;
+                                                        }))))));
 
     event.getDispatcher().register(root);
   }

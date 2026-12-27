@@ -14,7 +14,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 final class MachineOutsideEnd {
   @FunctionalInterface
-  private interface FarLookup<T> {
+  interface FarLookup<T> {
     @Nullable T find(ServerLevel level, BlockPos pos, Direction side);
   }
 
@@ -47,7 +47,7 @@ final class MachineOutsideEnd {
             farLevel.getCapability(Capabilities.EnergyStorage.BLOCK, pos, querySide));
   }
 
-  @Nullable private static <T> T handler(
+  @Nullable static <T> T handler(
       BoundCompactMachineBlockEntity machine, @Nullable Direction side, FarLookup<T> lookup) {
     if (side == null || !(machine.getLevel() instanceof ServerLevel machineLevel)) {
       return null;

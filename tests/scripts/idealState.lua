@@ -288,6 +288,8 @@ end
 
 IDEAL.enterRoom = function()
   local y = IDEAL.stageY or IDEAL.surface()
+  IDEAL.cmd("tp @s " .. STAGE.x .. " " .. y .. " " .. STAGE.z .. " " .. YAW_NORTH .. " 0")
+  minecheck.wait(1)
   for attempt = 1, 2 do
     minecheck.client.keyPress("2")
     assert(IDEAL.aim(MACHINE.x + 0.5, y + 0.5, MACHINE.z + 0.5), "could not aim at the machine")
@@ -548,6 +550,42 @@ IDEAL.fluidStored = function(pos, fluid, dimension)
   return stored
 end
 
+IDEAL.setAllowRadioactiveChemicals = function(allow)
+  IDEAL.cmd(
+    "compacttunnels dev config chemicals allow_radioactive " .. (allow and "true" or "false")
+  )
+  minecheck.wait(1)
+end
+
+IDEAL.fillChemicalTank = function(pos, chemical, amount)
+  IDEAL.cmd(string.format(
+    'data merge block %d %d %d {chemical_tanks:[{stored:{id:"%s",amount:%dL},tank:0b}]}',
+    pos.x, pos.y, pos.z, chemical, amount
+  ))
+  minecheck.wait(1)
+end
+
+IDEAL.chemicalStored = function(pos, chemical, dimension)
+  local block = IDEAL.blockData(pos, dimension)
+  if block == nil then
+    return nil
+  end
+
+  local tanks = block.nbt and block.nbt.chemical_tanks
+  if tanks == nil then
+    return 0
+  end
+
+  local stored = 0
+  for _, tank in ipairs(tanks) do
+    local contents = type(tank) == "table" and tank.stored or nil
+    if type(contents) == "table" and contents.id == chemical then
+      stored = stored + nbtNumber(contents.amount)
+    end
+  end
+  return stored
+end
+
 IDEAL.hotbar = function()
   IDEAL.closeScreen()
   IDEAL.cmd("gamemode survival @s")
@@ -567,6 +605,7 @@ IDEAL.hotbar = function()
 end
 
 IDEAL.finish = function()
+  IDEAL.setAllowRadioactiveChemicals(false)
   IDEAL.resume()
 
   IDEAL.closeScreen()
