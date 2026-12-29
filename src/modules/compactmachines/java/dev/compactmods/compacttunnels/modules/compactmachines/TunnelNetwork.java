@@ -23,7 +23,11 @@ public final class TunnelNetwork {
         .playToServer(
             CycleTunnelSidePayload.TYPE,
             CycleTunnelSidePayload.STREAM_CODEC,
-            TunnelNetwork::handle);
+            TunnelNetwork::handle)
+        .playToClient(
+            RoomGroupSyncPayload.TYPE,
+            RoomGroupSyncPayload.STREAM_CODEC,
+            RoomGroupSyncPayload::handle);
   }
 
   private static void handle(CycleTunnelSidePayload payload, IPayloadContext context) {

@@ -77,6 +77,7 @@ public final class RoomMachineIndex {
   public static void onServerStopping(ServerStoppingEvent event) {
     MACHINES_BY_ROOM.clear();
     UNBOUND.clear();
+    RoomChunkGroups.clear();
   }
 
   @Nullable static RoomInstance roomAt(ServerLevel level, BlockPos pos) {
@@ -237,6 +238,7 @@ public final class RoomMachineIndex {
   private static void bind(MinecraftServer server, String roomCode, GlobalPos machine) {
     MACHINES_BY_ROOM.put(roomCode, machine);
     MachineBindings.get(server).put(roomCode, machine);
+    RoomChunkGroups.invalidate(server);
   }
 
   private static boolean isMachine(@Nullable BlockEntity blockEntity) {

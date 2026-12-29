@@ -126,6 +126,20 @@ repositories {
             includeGroup("maven.modrinth")
         }
     }
+
+    maven("https://maven.ftb.dev/releases") {
+        name = "FTB"
+        content {
+            includeGroup("dev.ftb.mods")
+        }
+    }
+
+    maven("https://maven.architectury.dev") {
+        name = "Architectury"
+        content {
+            includeGroup("dev.architectury")
+        }
+    }
 }
 
 val compactMachinesMod = fileTree("libs") { include("compactmachines*.jar") }
@@ -174,6 +188,15 @@ dependencies {
     runtimeOnly("mezz.jei:jei-1.21.1-neoforge:$jeiVersion")
     compileOnly("maven.modrinth:jade:$jadeVersion")
     runtimeOnly("maven.modrinth:jade:$jadeVersion")
+
+    compileOnly("dev.ftb.mods:ftb-chunks-neoforge:2101.1.25")
+    compileOnly("dev.ftb.mods:ftb-library-neoforge:2101.1.41")
+    compileOnly("dev.ftb.mods:ftb-teams-neoforge:2101.1.9")
+    compileOnly("dev.architectury:architectury-neoforge:13.0.11")
+    runtimeOnly("dev.ftb.mods:ftb-chunks-neoforge:2101.1.25")
+    runtimeOnly("dev.ftb.mods:ftb-library-neoforge:2101.1.41")
+    runtimeOnly("dev.ftb.mods:ftb-teams-neoforge:2101.1.9")
+    runtimeOnly("dev.architectury:architectury-neoforge:13.0.11")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -274,6 +297,10 @@ val minecheckTasks =
         "generateLocalBaselines",
         "minecheckClientLaunch",
         "minecheckServerLaunch",
+        "minecheckLegacyClientLaunch",
+        "minecheckFtbcUpdateSeed",
+        "minecheckFtbcUpdateVerify",
+        "minecheckFtbcUpdate",
     )
 
 tasks.matching { it.name in minecheckTasks + setOf("compileJava", "runClient", "runServer") }
@@ -299,7 +326,11 @@ val minecheckVersion = providers.gradleProperty("minecheck_version").get()
 val minecheckModName = "MineCheck-neoforge-$minecraftVersion-$minecheckVersion.jar"
 val minecheckModUrl =
     "https://github.com/kirjorjos/Minecheck/releases/download/v$minecheckVersion/$minecheckModName"
-val minecheckModJar = layout.buildDirectory.file("minecheck/mods/$minecheckModName")
+val minecheckModJar =
+    providers
+        .gradleProperty("minecheck_jar")
+        .map { file(it) }
+        .orElse(layout.buildDirectory.file("minecheck/mods/$minecheckModName").map { it.asFile })
 
 val ensureMinecheckMod = tasks.register("ensureMinecheckMod") {
     group = "build"
@@ -309,7 +340,13 @@ val ensureMinecheckMod = tasks.register("ensureMinecheckMod") {
     outputs.file(minecheckModJar)
 
     doLast {
-        val target = minecheckModJar.get().asFile
+        val target = minecheckModJar.get()
+        if (providers.gradleProperty("minecheck_jar").isPresent) {
+            if (!target.isFile || target.length() == 0L) {
+                throw GradleException("Minecheck jar override does not exist or is empty: $target")
+            }
+            return@doLast
+        }
         if (target.isFile && target.length() > 0L) return@doLast
 
         val request =
@@ -348,6 +385,7 @@ fun registerLaunchDescriptor(
     runTask: String,
     descriptorName: String,
     taskDescription: String,
+    omitModId: String? = null,
 ) {
     tasks.register(taskName) {
         group = "minecheck"
@@ -380,21 +418,43 @@ fun registerLaunchDescriptor(
 
             val jvmArgumentProviders = run.jvmArgumentProviders.flatMap { it.asArguments() }
             val programArgumentProviders = run.argumentProviders.flatMap { it.asArguments() }
-            val minecheckEntry = "minecheck%%${minecheckModJar.get().asFile.absolutePath}"
+            val minecheckEntry = "minecheck%%${minecheckModJar.get().absolutePath}"
             val jvmArgs =
                 (run.jvmArgs.orEmpty() + jvmArgumentProviders).let { args ->
                     if (args.any { it.startsWith("-Dfml.modFolders=") }) {
                         args.map { arg ->
-                            if (arg.startsWith("-Dfml.modFolders=")) "$arg:$minecheckEntry" else arg
+                            if (arg.startsWith("-Dfml.modFolders=")) {
+                                val entries =
+                                    arg.removePrefix("-Dfml.modFolders=")
+                                        .split(':')
+                                        .filterNot {
+                                            omitModId != null && it.startsWith("$omitModId%%")
+                                        }
+                                "-Dfml.modFolders=" + (entries + minecheckEntry).joinToString(":")
+                            } else {
+                                arg
+                            }
                         }
                     } else {
                         args + "-Dfml.modFolders=$minecheckEntry"
                     }
                 }
 
+            val omittedClasspath =
+                if (omitModId == null) {
+                    emptySet()
+                } else {
+                    setOf(
+                        layout.buildDirectory.dir("classes/java/main").get().asFile.absolutePath,
+                        layout.buildDirectory.dir("resources/main").get().asFile.absolutePath,
+                    )
+                }
+            val classpathValue =
+                classpath.asPath.split(':').filterNot { it in omittedClasspath }.joinToString(":")
+
             val fields =
                 linkedMapOf(
-                    "classpath" to classpath.asPath,
+                    "classpath" to classpathValue,
                     "javaExecutable" to
                         run.javaLauncher.get().executablePath.asFile.absolutePath,
                     "mainClass" to run.mainClass.get(),
@@ -431,6 +491,27 @@ registerLaunchDescriptor(
     "Writes the dedicated server's launch descriptor. For a server, the suite starts itself.",
 )
 
+registerLaunchDescriptor(
+    "minecheckLegacyClientLaunch",
+    "runClient",
+    "client-legacy-launch.txt",
+    "Writes a dev client launch descriptor without CompactTunnels for FTB Chunks update seeding.",
+    "compacttunnels",
+)
+
+val stageFtbcTestConfig = tasks.register("stageFtbcTestConfig") {
+    group = "minecheck"
+    description = "Stages the FTB Chunks client config with its minimap disabled for deterministic captures."
+
+    val outFile = minecheckRunDir.file("config/ftbchunks-client.snbt").asFile
+    outputs.file(outFile)
+    outputs.upToDateWhen { false }
+    doLast {
+        outFile.parentFile.mkdirs()
+        outFile.writeText("{\n\tminimap: {\n\t\tenabled: false\n\t}\n}\n")
+    }
+}
+
 val minecheckServerOps = tasks.register("minecheckServerOps") {
     group = "minecheck"
     description =
@@ -454,7 +535,7 @@ fun configureMinecheckSuite(task: MinecheckLifecycleTest) {
     task.description =
         "Runs the in-world Minecheck suite (tests/scripts) against the dev client, then the dedicated server it starts."
 
-    task.dependsOn(minecheckServerOps)
+    task.dependsOn(minecheckServerOps, stageFtbcTestConfig)
 
     task.loaderTask = ":runClient"
     task.script = "coordinator.lua"
@@ -504,6 +585,81 @@ val minecheckTestTask =
     }
 
 wireMinecheckSuite(minecheckTestTask.get())
+
+fun configureFtbcUpdateTask(
+    task: MinecheckLifecycleTest,
+    scriptName: String,
+    descriptionText: String,
+) {
+    task.group = "verification"
+    task.description = descriptionText
+    task.dependsOn(stageFtbcTestConfig)
+
+    task.loaderTask = ":runClient"
+    task.script = scriptName
+    task.scriptsDir = minecheckScriptsDir.asFile.absolutePath
+    task.runDir = minecheckRunDir.asFile.absolutePath
+    task.worldName = minecheckWorld
+    task.playerName = minecheckPlayer
+    task.verdictTimeout.set(180)
+    task.xvfbRun = true
+    task.visible.set(!providers.environmentVariable("CI").isPresent)
+    task.resultFile.set(minecheckRunDir.file("config/minecheck/run-result.json"))
+
+    task.screenshotProfile = true
+    task.cleanScreenshots = false
+    task.screenshotWidth.set(854)
+    task.screenshotHeight.set(480)
+    task.screenshotGuiScale.set(2)
+    task.screenshotScale.set(1.0)
+    task.screenshotChatVisible.set(false)
+    task.outputs.upToDateWhen { false }
+}
+
+val minecheckFtbcUpdateSeed =
+    tasks.register<MinecheckLifecycleTest>("minecheckFtbcUpdateSeed") {
+        configureFtbcUpdateTask(
+            this,
+            "ftbcUpdateSeed.lua",
+            "Seeds a multi-chunk Compact Machines room with legacy per-chunk FTB Chunks claims and force loads, without CompactTunnels installed.",
+        )
+        keepWorld.set(false)
+    }
+
+MinecheckLifecyclePlugin.wireLaunchDescriptor(
+    project,
+    ":runClient",
+    "minecheckLegacyClientLaunch",
+    "client-legacy-launch.txt",
+    minecheckFtbcUpdateSeed.get().clientLaunchFile,
+    minecheckFtbcUpdateSeed.get(),
+)
+
+val minecheckFtbcUpdateVerify =
+    tasks.register<MinecheckLifecycleTest>("minecheckFtbcUpdateVerify") {
+        configureFtbcUpdateTask(
+            this,
+            "ftbcUpdateVerify.lua",
+            "Boots the seeded world with CompactTunnels installed and verifies room group adoption, costs, map tile, and group-wide operations.",
+        )
+        dependsOn(minecheckFtbcUpdateSeed)
+        keepWorld.set(true)
+    }
+
+MinecheckLifecyclePlugin.wireLaunchDescriptor(
+    project,
+    ":runClient",
+    "minecheckClientLaunch",
+    "client-launch.txt",
+    minecheckFtbcUpdateVerify.get().clientLaunchFile,
+    minecheckFtbcUpdateVerify.get(),
+)
+
+tasks.register("minecheckFtbcUpdate") {
+    group = "verification"
+    description = "Runs the two-boot FTB Chunks update-path test for multi-chunk Compact Machines rooms."
+    dependsOn(minecheckFtbcUpdateVerify)
+}
 
 tasks.named("test") {
     dependsOn("minecheckShots")

@@ -50,6 +50,7 @@ IDEAL.unitTest(function()
     )
     IDEAL.step(10)
     assert(IDEAL.shot("tooltip-machine-no-ghost") ~= nil, "the capture failed")
+    IDEAL.resume()
 
     local restoredOk, restoreErr = minecheck.files.write(path, original)
     assert(restoredOk, "could not restore the config: " .. tostring(restoreErr))

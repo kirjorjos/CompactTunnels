@@ -11,6 +11,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -66,6 +67,18 @@ public final class DevRoomSeedCommand {
                                             return 0;
                                           }
                                         })))
+                    .then(
+                        Commands.literal("ftbc_group")
+                            .executes(
+                                ctx -> {
+                                  if (!ModList.get().isLoaded("ftbchunks")) {
+                                    ctx.getSource()
+                                        .sendFailure(
+                                            Component.literal("FTB Chunks is not loaded"));
+                                    return 0;
+                                  }
+                                  return FtbcDevCommandSupport.report(ctx.getSource());
+                                }))
                     .then(
                         Commands.literal("config")
                             .then(

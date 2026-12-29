@@ -11,9 +11,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -73,6 +76,15 @@ public final class CompactMachinesTunnels {
     DATA_COMPONENTS.register(modBus);
     modBus.addListener(CompactMachinesTunnels::registerCapabilities);
     modBus.addListener(CompactMachinesTunnels::addToCreativeTab);
+
+    NeoForge.EVENT_BUS.addListener(CompactMachinesTunnels::onPlayerLogin);
+  }
+
+  private static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+    if (ModList.get().isLoaded("ftbchunks")
+        && event.getEntity() instanceof ServerPlayer player) {
+      RoomGroupOps.onPlayerLogin(player);
+    }
   }
 
   private static void registerCapabilities(RegisterCapabilitiesEvent event) {

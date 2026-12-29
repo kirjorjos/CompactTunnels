@@ -2,8 +2,23 @@ package dev.compactmods.compacttunnels.modules.compactmachines;
 
 import com.mojang.logging.LogUtils;
 import dev.compactmods.compacttunnels.common.TunnelConstants;
-import dev.compactmods.machines.api.component.CMDataComponents;
+import dev.compactmods.machines.api.CompactMachines;
+import dev.compactmods.machines.api.dimension.MissingDimensionException;
+import dev.compactmods.machines.api.room.RoomInstance;
+import dev.compactmods.machines.api.room.template.RoomTemplate;
 import dev.compactmods.machines.api.room.template.RoomTemplateHelper;
+import dev.compactmods.machines.machine.Machines;
+import dev.ftb.mods.ftbchunks.data.ClaimedChunkImpl;
+import dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl;
+import dev.ftb.mods.ftbchunks.data.ChunkTeamDataImpl;
+import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -15,9 +30,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 /**
@@ -33,11 +50,14 @@ public final class DevWorldSetup {
   private static final String DEV_WORLD_PREFIX = "dev";
   private static final long NOON = 6000L;
 
-  private static final ResourceLocation NEW_MACHINE_ID =
-      ResourceLocation.fromNamespaceAndPath(CompactMachinesModule.MOD_ID, "new_machine");
+  private static final ResourceLocation MAX_ROOM_TEMPLATE_ID =
+      ResourceLocation.fromNamespaceAndPath(CompactMachines.MOD_ID, "soaryn");
+  private static final String DEV_ROOM_CODE_TAG = "compacttunnels_dev_room";
   private static final ResourceLocation SHRINKING_DEVICE_ID =
       ResourceLocation.fromNamespaceAndPath(
           CompactMachinesModule.MOD_ID, "personal_shrinking_device");
+
+  private static final Map<UUID, String> PENDING_ROOM_CLAIMS = new HashMap<>();
 
   private DevWorldSetup() {}
 
@@ -75,9 +95,14 @@ public final class DevWorldSetup {
       return;
     }
 
-    ItemStack machine = createMachine(player);
-    if (machine != null) {
-      giveOnce(player, machine);
+    if (isPreSpawnWorld(player)) {
+      final RoomInstance room = getOrCreateMaxRoom(player);
+      if (room != null) {
+        giveOnce(player, Machines.Items.boundToRoom(room.code(), room.defaultMachineColor()));
+        if (ModList.get().isLoaded("ftbchunks")) {
+          PENDING_ROOM_CLAIMS.put(player.getUUID(), room.code());
+        }
+      }
     }
 
     Item device = BuiltInRegistries.ITEM.get(SHRINKING_DEVICE_ID);
@@ -88,25 +113,99 @@ public final class DevWorldSetup {
     }
   }
 
-  /** A new machine to give to the player on world join. */
-  private static ItemStack createMachine(ServerPlayer player) {
-    Item machineItem = BuiltInRegistries.ITEM.get(NEW_MACHINE_ID);
-    if (machineItem == Items.AIR) {
-      LOGGER.warn("Compact Machines item {} is missing.", NEW_MACHINE_ID);
+  @SubscribeEvent
+  public static void onServerTick(ServerTickEvent.Post event) {
+    if (PENDING_ROOM_CLAIMS.isEmpty()) {
+      return;
+    }
+
+    final MinecraftServer server = event.getServer();
+    PENDING_ROOM_CLAIMS
+        .entrySet()
+        .removeIf(
+            entry -> {
+              final ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+              if (player == null) {
+                return true;
+              }
+              final Optional<RoomInstance> room = CompactMachines.room(server, entry.getValue());
+              return room.isEmpty() || claimAndLoadRoom(player, room.get());
+            });
+  }
+
+  /** The dev room is only spawned in the fresh worlds made by the Dev World button. */
+  private static boolean isPreSpawnWorld(ServerPlayer player) {
+    final String name = player.server.getWorldData().getLevelName();
+    return name.equals(DEV_WORLD_PREFIX) || name.startsWith(DEV_WORLD_PREFIX + " (");
+  }
+
+  private static RoomInstance getOrCreateMaxRoom(ServerPlayer player) {
+    final MinecraftServer server = player.server;
+    final String existing = player.getPersistentData().getString(DEV_ROOM_CODE_TAG);
+    if (!existing.isEmpty()) {
+      final Optional<RoomInstance> room = CompactMachines.room(server, existing);
+      if (room.isPresent()) {
+        return room.get();
+      }
+    }
+
+    final Holder.Reference<RoomTemplate> template =
+        RoomTemplateHelper.getTemplateHolder(server.registryAccess(), MAX_ROOM_TEMPLATE_ID);
+    if (!template.isBound()) {
+      LOGGER.warn("Dev max-size room template {} is missing.", MAX_ROOM_TEMPLATE_ID);
       return null;
     }
 
-    ItemStack stack = machineItem.getDefaultInstance();
-    RoomTemplateHelper.getTemplateHolders(player.server.registryAccess())
-        .findFirst()
-        .ifPresentOrElse(
-            holder -> {
-              stack.set(CMDataComponents.ROOM_TEMPLATE_ID, holder.key().location());
-              stack.set(CMDataComponents.MACHINE_COLOR, holder.value().defaultMachineColor());
-            },
-            () -> LOGGER.warn("No room template found"));
+    try {
+      final RoomInstance room = CompactMachines.newRoom(server, template.value(), player.getUUID());
+      player.getPersistentData().putString(DEV_ROOM_CODE_TAG, room.code());
+      RoomChunkGroups.invalidate(server);
+      LOGGER.info("Created dev max-size room {} for {}", room.code(), player.getGameProfile().getName());
+      return room;
+    } catch (MissingDimensionException exception) {
+      LOGGER.warn("Could not create dev max-size room", exception);
+      return null;
+    }
+  }
 
-    return stack;
+  private static boolean claimAndLoadRoom(ServerPlayer player, RoomInstance room) {
+    final ClaimedChunkManagerImpl manager = ClaimedChunkManagerImpl.getInstance();
+    if (manager == null) {
+      return false;
+    }
+    final ChunkTeamDataImpl teamData = manager.getOrCreateData(player);
+    if (teamData == null) {
+      return false;
+    }
+
+    final CommandSourceStack source =
+        player.server
+            .createCommandSourceStack()
+            .withPermission(Commands.LEVEL_GAMEMASTERS)
+            .withSuppressedOutput();
+    final java.util.List<ChunkDimPos> chunks =
+        room.boundaries()
+            .innerChunkPositions()
+            .map(pos -> new ChunkDimPos(room.levelKey(), pos.x, pos.z))
+            .toList();
+
+    for (ChunkDimPos pos : chunks) {
+      teamData.claim(source, pos, false);
+    }
+    for (ChunkDimPos pos : chunks) {
+      final ClaimedChunkImpl chunk = manager.getChunk(pos);
+      if (chunk != null && chunk.getTeamData() == teamData && !chunk.isForceLoaded()) {
+        teamData.forceLoad(source, pos, false);
+      }
+    }
+
+    for (ChunkDimPos pos : chunks) {
+      final ClaimedChunkImpl chunk = manager.getChunk(pos);
+      if (chunk == null || chunk.getTeamData() != teamData || !chunk.isForceLoaded()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** Limit machine and shrinking device spawn to initial world join. */

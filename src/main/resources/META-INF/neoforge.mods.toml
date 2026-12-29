@@ -2,6 +2,9 @@ modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "GPL-3.0-or-later"
 
+[[mixins]]
+config = "compacttunnels.mixins.json"
+
 [[mods]]
 modId = "compacttunnels"
 version = "${mod_version}"

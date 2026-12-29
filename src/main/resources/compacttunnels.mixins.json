@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.compactmods.compacttunnels.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.compactmods.compacttunnels.mixin.CompactTunnelsMixinPlugin",
+  "mixins": [
+    "ChunkTeamDataImplMixin",
+    "ClaimExpirationManagerMixin",
+    "ClaimedChunkManagerImplMixin",
+    "FTBChunksMixin",
+    "SendGeneralDataPacketMixin"
+  ],
+  "client": [
+    "ChunkButtonMixin",
+    "ChunkScreenPanelMixin",
+    "FTBChunksClientMixin",
+    "MapChunkMixin",
+    "MapDimensionMixin",
+    "RenderMapImageTaskMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

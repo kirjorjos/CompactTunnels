@@ -1,6 +1,8 @@
 IDEAL = {}
 
 IDEAL.half = nil
+IDEAL.roomTemplate = "compactmachines:tiny"
+IDEAL.wallSearchRadius = 3
 
 local STAGE = { x = 0.5, z = 0.5 }
 local MACHINE = { x = 0, z = -2 }
@@ -211,7 +213,7 @@ IDEAL.reset = function()
   IDEAL.cmd("tp @s " .. STAGE.x .. " " .. y .. " " .. STAGE.z .. " " .. YAW_NORTH .. " 0")
 
   IDEAL.cmd(
-    'give @s compactmachines:new_machine[compactmachines:room_template="compactmachines:tiny"]'
+    'give @s compactmachines:new_machine[compactmachines:room_template="' .. IDEAL.roomTemplate .. '"]'
   )
   IDEAL.cmd("give @s compactmachines:personal_shrinking_device")
   IDEAL.cmd("give @s compacttunnels:capability_tunnel 8")
@@ -328,10 +330,11 @@ IDEAL.wallAtFeet = function()
   local y = math.floor(player.pos.y)
 
   local px, pz = math.floor(player.pos.x), math.floor(player.pos.z)
+  local radius = IDEAL.wallSearchRadius or 3
   for _, level in ipairs({ y, y + 1 }) do
     local best, bestDistance = nil, math.huge
-    for dx = -3, 3 do
-      for dz = -3, 3 do
+    for dx = -radius, radius do
+      for dz = -radius, radius do
         local pos = { x = px + dx, y = level, z = pz + dz }
         local id = IDEAL.blockId(pos)
         if id ~= nil and IDEAL.wallIds[id] then
@@ -605,8 +608,8 @@ IDEAL.hotbar = function()
 end
 
 IDEAL.finish = function()
-  IDEAL.setAllowRadioactiveChemicals(false)
   IDEAL.resume()
+  IDEAL.setAllowRadioactiveChemicals(false)
 
   IDEAL.closeScreen()
   if IDEAL.inRoom() then

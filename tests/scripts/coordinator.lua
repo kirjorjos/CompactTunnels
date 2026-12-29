@@ -24,6 +24,7 @@ local TESTS = {
   "testChemicalCapability.lua",
   "testMachineChemicalCapability.lua",
   "testRadioactiveChemicalCapability.lua",
+  "testFtbcChunksScreenHover.lua",
 }
 
 local TEST_SECONDS = 300
@@ -46,6 +47,7 @@ local PHASE_EXPECTED_SECONDS = {
   ["testPickupTunnel.lua"] = 20,
   ["testSurvivalPlacement.lua"] = 20,
   ["testAllSides.lua"] = 20,
+  ["testFtbcChunksScreenHover.lua"] = 30,
 }
 
 local function phaseName(label, name)
