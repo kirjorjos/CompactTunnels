@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
@@ -26,6 +27,13 @@ public final class TunnelClaims {
           Direction.UP,
           Direction.DOWN);
 
+  private static final List<Direction> HORIZONTAL_ORDER =
+      List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
+
+  private static List<Direction> orderFor(@Nullable net.minecraft.world.level.block.Block block) {
+    return block instanceof ChainTunnelBlock ? HORIZONTAL_ORDER : ORDER;
+  }
+
   private static final Map<String, Map<Direction, GlobalPos>> BY_ROOM = new HashMap<>();
   private static final Map<GlobalPos, Claim> BY_TUNNEL = new HashMap<>();
 
@@ -41,14 +49,27 @@ public final class TunnelClaims {
     return ORDER.size();
   }
 
+  static int limit(@Nullable net.minecraft.world.level.block.Block block) {
+    return orderFor(block).size();
+  }
+
   static int used(MinecraftServer server, String roomCode) {
+    return used(server, roomCode, null);
+  }
+
+  static int used(
+      MinecraftServer server, String roomCode, @Nullable net.minecraft.world.level.block.Block block) {
     final Map<Direction, GlobalPos> claimed = BY_ROOM.get(roomCode);
     if (claimed == null) {
       return 0;
     }
 
+    final List<Direction> order = orderFor(block);
     int used = 0;
     for (Map.Entry<Direction, GlobalPos> entry : claimed.entrySet()) {
+      if (!order.contains(entry.getKey())) {
+        continue;
+      }
       if (stillClaimed(server, entry.getValue(), roomCode, entry.getKey())) {
         used++;
       }
@@ -58,21 +79,33 @@ public final class TunnelClaims {
   }
 
   @Nullable static Direction firstFree(MinecraftServer server, String roomCode) {
-    return firstFree(server, roomCode, null);
+    return firstFree(server, roomCode, null, (net.minecraft.world.level.block.Block) null);
   }
 
   @Nullable static Direction firstFree(
       MinecraftServer server, String roomCode, @Nullable Direction preferred) {
-    return firstFree(server, roomCode, preferred, 1);
+    return firstFree(server, roomCode, preferred, (net.minecraft.world.level.block.Block) null);
+  }
+
+  @Nullable static Direction firstFree(
+      MinecraftServer server,
+      String roomCode,
+      @Nullable Direction preferred,
+      @Nullable net.minecraft.world.level.block.Block block) {
+    return firstFree(server, roomCode, preferred, 1, orderFor(block));
   }
 
   @Nullable private static Direction firstFree(
-      MinecraftServer server, String roomCode, @Nullable Direction preferred, int step) {
+      MinecraftServer server,
+      String roomCode,
+      @Nullable Direction preferred,
+      int step,
+      List<Direction> order) {
     final Map<Direction, GlobalPos> claimed = BY_ROOM.get(roomCode);
-    final int start = preferred == null ? 0 : ORDER.indexOf(preferred);
+    final int preferredIndex = preferred == null ? 0 : Math.max(order.indexOf(preferred), 0);
 
-    for (int offset = 0; offset < ORDER.size(); offset++) {
-      final Direction side = ORDER.get(Math.floorMod(start + offset * step, ORDER.size()));
+    for (int offset = 0; offset < order.size(); offset++) {
+      final Direction side = order.get(Math.floorMod(preferredIndex + offset * step, order.size()));
       final GlobalPos claimer = claimed == null ? null : claimed.get(side);
       if (claimer == null) {
         return side;
@@ -95,11 +128,23 @@ public final class TunnelClaims {
       GlobalPos tunnel,
       Direction current,
       boolean forward) {
+    return cycle(server, roomCode, tunnel, current, forward, null);
+  }
+
+  static Direction cycle(
+      MinecraftServer server,
+      String roomCode,
+      GlobalPos tunnel,
+      Direction current,
+      boolean forward,
+      @Nullable net.minecraft.world.level.block.Block block) {
+    final List<Direction> order = orderFor(block);
     release(tunnel);
 
     final int step = forward ? 1 : -1;
-    final int next = Math.floorMod(ORDER.indexOf(current) + step, ORDER.size());
-    final Direction chosen = firstFree(server, roomCode, ORDER.get(next), step);
+    final int currentIndex = Math.max(order.indexOf(current), 0);
+    final int next = Math.floorMod(currentIndex + step, order.size());
+    final Direction chosen = firstFree(server, roomCode, order.get(next), step, order);
     if (chosen == null) {
       claim(roomCode, current, tunnel);
       return current;
@@ -158,10 +203,16 @@ public final class TunnelClaims {
     }
   }
 
-  static void index(ServerLevel level, CapabilityTunnelBlockEntity tunnel) {
-    final GlobalPos tunnelPos = GlobalPos.of(level.dimension(), tunnel.getBlockPos());
-    final String roomCode =
-        RoomMachineIndex.roomCodeAt(level, tunnel.getBlockPos(), tunnel.farSide());
+  static void index(ServerLevel level, ClaimableTunnel tunnel) {
+    final BlockPos pos =
+        tunnel instanceof net.minecraft.world.level.block.entity.BlockEntity be
+            ? be.getBlockPos()
+            : null;
+    if (pos == null) {
+      return;
+    }
+    final GlobalPos tunnelPos = GlobalPos.of(level.dimension(), pos);
+    final String roomCode = RoomMachineIndex.roomCodeAt(level, pos, tunnel.farSide());
     if (roomCode != null) {
       claimIfFree(roomCode, tunnel.side(), tunnelPos);
     }
@@ -174,7 +225,7 @@ public final class TunnelClaims {
       return false;
     }
 
-    if (!(level.getBlockEntity(tunnelPos.pos()) instanceof CapabilityTunnelBlockEntity tunnel)) {
+    if (!(level.getBlockEntity(tunnelPos.pos()) instanceof ClaimableTunnel tunnel)) {
       return false;
     }
 

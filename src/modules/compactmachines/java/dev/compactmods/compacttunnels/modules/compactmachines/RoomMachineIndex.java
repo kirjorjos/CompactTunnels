@@ -44,7 +44,7 @@ public final class RoomMachineIndex {
     if (event.getLevel() instanceof ServerLevel level) {
       for (BlockPos pos : event.getChunk().getBlockEntitiesPos()) {
         final BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof CapabilityTunnelBlockEntity tunnel) {
+        if (blockEntity instanceof ClaimableTunnel tunnel) {
           TunnelClaims.index(level, tunnel);
         } else {
           remember(level, blockEntity);

@@ -1,6 +1,8 @@
 {
   "screen.compacttunnels.dev_world": "Dev World",
   "block.compacttunnels.capability_tunnel": "Capability Tunnel",
+  "block.compacttunnels.chain_tunnel": "Chain Tunnel",
+  "block.compacttunnels.rotation_tunnel": "Rotation Tunnel",
   "compacttunnels.tunnel.no_free_sides": "All six sides of this machine already have a tunnel",
   "compacttunnels.tunnel.rotated": "Rotated to %1$s (%2$s/%3$s used)",
   "compacttunnels.tunnel.placed": "Targeting %1$s face (%2$s/%3$s used)",

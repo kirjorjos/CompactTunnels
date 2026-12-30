@@ -13,7 +13,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
-public class CapabilityTunnelBlockEntity extends BlockEntity {
+public class CapabilityTunnelBlockEntity extends BlockEntity implements ClaimableTunnel {
 
   @FunctionalInterface
   interface FarLookup<T> {
@@ -26,10 +26,12 @@ public class CapabilityTunnelBlockEntity extends BlockEntity {
     super(CompactMachinesTunnels.CAPABILITY_TUNNEL_ENTITY.get(), pos, state);
   }
 
+  @Override
   public Direction farSide() {
     return getBlockState().getValue(CapabilityTunnelBlock.FACING);
   }
 
+  @Override
   public Direction side() {
     return getBlockState().getValue(CapabilityTunnelBlock.SIDE);
   }

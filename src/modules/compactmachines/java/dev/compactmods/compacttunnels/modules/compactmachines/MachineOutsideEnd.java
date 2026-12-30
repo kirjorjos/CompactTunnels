@@ -89,8 +89,7 @@ final class MachineOutsideEnd {
     }
 
     final BlockState tunnelState = roomLevel.getBlockState(tunnelPos.pos());
-    if (!tunnelState.is(CompactMachinesTunnels.CAPABILITY_TUNNEL.get())) {
-      TunnelClaims.release(tunnelPos);
+    if (!(tunnelState.getBlock() instanceof CapabilityTunnelBlock)) {
       return null;
     }
 

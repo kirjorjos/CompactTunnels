@@ -27,7 +27,7 @@ public final class TunnelPickup {
     final Level level = event.getLevel();
     final BlockPos pos = event.getPos();
     final BlockState state = level.getBlockState(pos);
-    if (!state.is(CompactMachinesTunnels.CAPABILITY_TUNNEL.get())) {
+    if (!(state.getBlock() instanceof TunnelBase)) {
       return;
     }
 
@@ -48,20 +48,26 @@ public final class TunnelPickup {
           serverLevel,
           pos,
           player,
-          state.getValue(CapabilityTunnelBlock.SIDE),
-          state.getValue(CapabilityTunnelBlock.FACING));
+          state.getBlock(),
+          TunnelBase.side(state),
+          state.getValue(TunnelBase.FACING));
     }
   }
 
   private static void pickUp(
-      ServerLevel level, BlockPos pos, Player player, Direction side, Direction facing) {
+      ServerLevel level,
+      BlockPos pos,
+      Player player,
+      Block block,
+      Direction side,
+      Direction facing) {
     final String roomCode = RoomMachineIndex.roomCodeAt(level, pos, facing);
 
     level.removeBlock(pos, false);
 
-    CapabilityTunnelBlock.restoreShellWall(level, pos, facing);
+    TunnelBase.restoreShellWall(level, pos, facing);
 
-    final ItemStack picked = new ItemStack(CompactMachinesTunnels.CAPABILITY_TUNNEL_ITEM.get());
+    final ItemStack picked = new ItemStack(block.asItem());
     picked.set(CompactMachinesTunnels.TUNNEL_SIDE.get(), side);
 
     if (!player.getInventory().add(picked)) {
@@ -69,7 +75,7 @@ public final class TunnelPickup {
     }
 
     if (player instanceof ServerPlayer serverPlayer && roomCode != null) {
-      Tell.freed(level, serverPlayer, side, roomCode);
+      Tell.freed(level, serverPlayer, side, roomCode, block);
     }
   }
 }

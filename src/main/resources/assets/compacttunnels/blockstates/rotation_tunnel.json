@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "end=false": { "model": "compacttunnels:block/rotation_tunnel" },
+    "end=true": { "model": "compacttunnels:block/rotation_tunnel" }
+  }
+}

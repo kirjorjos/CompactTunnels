@@ -28,6 +28,10 @@ val mekanismVersion = providers.gradleProperty("mekanism_version").get()
 val jeiVersion = providers.gradleProperty("jei_version").get()
 val jadeVersion = providers.gradleProperty("jade_version").get()
 val modmenuVersion = providers.gradleProperty("modmenu_version").get()
+val createVersion = providers.gradleProperty("create_version").get()
+val ponderVersion = providers.gradleProperty("ponder_version").get()
+val flywheelVersion = providers.gradleProperty("flywheel_version").get()
+val registrateVersion = providers.gradleProperty("registrate_version").get()
 
 group = "dev.compactmods.$modId"
 version = modVersion
@@ -120,6 +124,21 @@ repositories {
         }
     }
 
+    maven("https://maven.createmod.net") {
+        name = "CreateMod"
+        content {
+            includeGroup("net.createmod.ponder")
+            includeGroup("dev.engine-room.flywheel")
+        }
+    }
+
+    maven("https://maven.ithundxr.dev/snapshots") {
+        name = "IThundxr"
+        content {
+            includeGroup("com.tterrag.registrate")
+        }
+    }
+
     maven("https://api.modrinth.com/maven") {
         name = "Modrinth"
         content {
@@ -189,6 +208,17 @@ dependencies {
     compileOnly("maven.modrinth:jade:$jadeVersion")
     runtimeOnly("maven.modrinth:jade:$jadeVersion")
 
+    compileOnly("maven.modrinth:create:$createVersion")
+    runtimeOnly("maven.modrinth:create:$createVersion")
+    compileOnly("net.createmod.ponder:ponder-neoforge:$ponderVersion+mc$minecraftVersion")
+    runtimeOnly("net.createmod.ponder:ponder-neoforge:$ponderVersion+mc$minecraftVersion")
+    compileOnly(
+        "dev.engine-room.flywheel:flywheel-neoforge-api-$minecraftVersion:$flywheelVersion"
+    )
+    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-$minecraftVersion:$flywheelVersion")
+    compileOnly("com.tterrag.registrate:Registrate:$registrateVersion")
+    runtimeOnly("com.tterrag.registrate:Registrate:$registrateVersion")
+
     compileOnly("dev.ftb.mods:ftb-chunks-neoforge:2101.1.25")
     compileOnly("dev.ftb.mods:ftb-library-neoforge:2101.1.41")
     compileOnly("dev.ftb.mods:ftb-teams-neoforge:2101.1.9")
@@ -200,6 +230,8 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testCompileOnly("maven.modrinth:create:$createVersion")
+    testRuntimeOnly("maven.modrinth:create:$createVersion")
 }
 
 tasks.withType<Test>().configureEach {
@@ -211,6 +243,16 @@ modules.forEach { module ->
         add(module.compileOnlyConfigurationName, compactMachinesMod)
         add(module.compileOnlyConfigurationName, compactMachinesApi)
         add(module.compileOnlyConfigurationName, "maven.modrinth:jade:$jadeVersion")
+        add(module.compileOnlyConfigurationName, "maven.modrinth:create:$createVersion")
+        add(
+            module.compileOnlyConfigurationName,
+            "net.createmod.ponder:ponder-neoforge:$ponderVersion+mc$minecraftVersion",
+        )
+        add(
+            module.compileOnlyConfigurationName,
+            "dev.engine-room.flywheel:flywheel-neoforge-api-$minecraftVersion:$flywheelVersion",
+        )
+        add(module.compileOnlyConfigurationName, "com.tterrag.registrate:Registrate:$registrateVersion")
     }
 }
 

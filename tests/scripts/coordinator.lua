@@ -24,6 +24,13 @@ local TESTS = {
   "testChemicalCapability.lua",
   "testMachineChemicalCapability.lua",
   "testRadioactiveChemicalCapability.lua",
+  "testRotationTunnelBridge.lua",
+  "testChainTunnelConnection.lua",
+  "testChainTunnelVisuals.lua",
+  "testChainFrogportInsideLoaded.lua",
+  "testChainFrogportOutsideLoaded.lua",
+  "testChainFrogportInsideUnloaded.lua",
+  "testChainFrogportOutsideUnloaded.lua",
   "testFtbcChunksScreenHover.lua",
 }
 
@@ -47,6 +54,13 @@ local PHASE_EXPECTED_SECONDS = {
   ["testPickupTunnel.lua"] = 20,
   ["testSurvivalPlacement.lua"] = 20,
   ["testAllSides.lua"] = 20,
+  ["testRotationTunnelBridge.lua"] = 40,
+  ["testChainTunnelConnection.lua"] = 110,
+  ["testChainTunnelVisuals.lua"] = 90,
+  ["testChainFrogportInsideLoaded.lua"] = 90,
+  ["testChainFrogportOutsideLoaded.lua"] = 90,
+  ["testChainFrogportInsideUnloaded.lua"] = 90,
+  ["testChainFrogportOutsideUnloaded.lua"] = 90,
   ["testFtbcChunksScreenHover.lua"] = 30,
 }
 

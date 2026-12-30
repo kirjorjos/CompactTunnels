@@ -48,3 +48,10 @@ type = "optional"
 versionRange = "[15,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.compacttunnels]]
+modId = "create"
+type = "optional"
+versionRange = "[6.0.10,)"
+ordering = "AFTER"
+side = "BOTH"

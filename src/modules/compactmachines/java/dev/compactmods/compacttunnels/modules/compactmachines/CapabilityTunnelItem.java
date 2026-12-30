@@ -64,7 +64,7 @@ public class CapabilityTunnelItem extends BlockItem {
     final BlockState state = block.wallState(level, pos, facing, stack);
     if (state == null) {
       if (player instanceof ServerPlayer serverPlayer) {
-        CapabilityTunnelBlock.refuse(serverPlayer, level, pos);
+        TunnelBase.refuse(serverPlayer, level, pos);
       }
 
       return InteractionResult.SUCCESS;

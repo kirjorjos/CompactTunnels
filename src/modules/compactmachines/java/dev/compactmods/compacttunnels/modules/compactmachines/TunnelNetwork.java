@@ -1,6 +1,5 @@
 package dev.compactmods.compacttunnels.modules.compactmachines;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -45,27 +44,37 @@ public final class TunnelNetwork {
     }
 
     final BlockState state = level.getBlockState(pos);
-    if (!state.is(CompactMachinesTunnels.CAPABILITY_TUNNEL.get())) {
+    if (!(state.getBlock() instanceof TunnelBase tunnel)) {
       return;
     }
 
-    final Direction current = state.getValue(CapabilityTunnelBlock.SIDE);
+    final Block block = state.getBlock();
+    final Direction current = TunnelBase.side(state);
     final String roomCode =
-        RoomMachineIndex.roomCodeAt(level, pos, state.getValue(CapabilityTunnelBlock.FACING));
+        RoomMachineIndex.roomCodeAt(level, pos, state.getValue(TunnelBase.FACING));
 
     Direction next = current;
     if (roomCode != null) {
       next =
           TunnelClaims.cycle(
-              level.getServer(), roomCode, GlobalPos.of(level.dimension(), pos), current, forward);
+              level.getServer(),
+              roomCode,
+              GlobalPos.of(level.dimension(), pos),
+              current,
+              forward,
+              block);
 
       if (next != current) {
-        level.setBlock(pos, state.setValue(CapabilityTunnelBlock.SIDE, next), Block.UPDATE_ALL);
+        final BlockState nextState = state.setValue(TunnelBase.sideProperty(state), next);
+        level.setBlock(pos, nextState, Block.UPDATE_ALL);
         level.invalidateCapabilities(pos);
-        invalidateMachine(level, RoomMachineIndex.findMachine(level.getServer(), roomCode));
+        TunnelBase.invalidateMachine(
+            level, RoomMachineIndex.findMachine(level.getServer(), roomCode));
+        tunnel.onTunnelSideChanged(level, pos, state, nextState);
       }
     }
-    final int used = roomCode == null ? 0 : TunnelClaims.used(level.getServer(), roomCode);
+    final int used =
+        roomCode == null ? 0 : TunnelClaims.used(level.getServer(), roomCode, block);
 
     player.displayClientMessage(
         Component.translatableWithFallback(
@@ -73,18 +82,7 @@ public final class TunnelNetwork {
             "Rotated to %1$s (%2$s/%3$s used)",
             CapabilityTunnelItem.sideName(next),
             used,
-            TunnelClaims.limit()),
+            TunnelClaims.limit(block)),
         true);
-  }
-
-  private static void invalidateMachine(ServerLevel level, @Nullable GlobalPos machine) {
-    if (machine == null) {
-      return;
-    }
-
-    final ServerLevel machineLevel = level.getServer().getLevel(machine.dimension());
-    if (machineLevel != null && machineLevel.isLoaded(machine.pos())) {
-      machineLevel.invalidateCapabilities(machine.pos());
-    }
   }
 }

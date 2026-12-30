@@ -22,3 +22,10 @@
   - Embeds the tunneled block's tooltip into the tunnel's tooltip
   - Added config option to disable ghost block "hack" used for embedding the tooltip
   - Shows if tunneled side is empty or unloaded
+- Added Create chain tunnel
+  - Docks a Create chain conveyor on each machine face, carrying packages across the wall
+  - Refunds chains and cleans up both ends when broken
+- Added Create rotation tunnel
+  - Bridges speed, direction and stress across the wall like a gearbox
+  - Uses the capability tunnel texture
+  - Connects shafts directly to the machine side without placing a block outside the machine

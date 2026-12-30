@@ -7,11 +7,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -50,7 +50,7 @@ public final class CompactMachinesTunnels {
   public static final DeferredBlock<CapabilityTunnelBlock> CAPABILITY_TUNNEL =
       BLOCKS.register(
           "capability_tunnel",
-          () -> new CapabilityTunnelBlock(CapabilityTunnelBlock.tunnelProperties()));
+          () -> new CapabilityTunnelBlock(TunnelBase.tunnelProperties()));
 
   public static final DeferredItem<CapabilityTunnelItem> CAPABILITY_TUNNEL_ITEM =
       ITEMS.register(
@@ -74,6 +74,7 @@ public final class CompactMachinesTunnels {
     ITEMS.register(modBus);
     BLOCK_ENTITIES.register(modBus);
     DATA_COMPONENTS.register(modBus);
+    registerCreate(modBus);
     modBus.addListener(CompactMachinesTunnels::registerCapabilities);
     modBus.addListener(CompactMachinesTunnels::addToCreativeTab);
 
@@ -120,6 +121,12 @@ public final class CompactMachinesTunnels {
 
     if (ModList.get().isLoaded("mekanism")) {
       MekanismChemicalCompat.registerCapabilities(event);
+    }
+  }
+
+  private static void registerCreate(IEventBus modBus) {
+    if (ModList.get().isLoaded("create")) {
+      CreateTunnels.register(modBus);
     }
   }
 

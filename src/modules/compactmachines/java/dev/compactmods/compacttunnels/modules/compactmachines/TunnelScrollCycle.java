@@ -25,8 +25,7 @@ public final class TunnelScrollCycle {
       return;
     }
 
-    if (!(minecraft.level.getBlockState(hit.getBlockPos()).getBlock()
-        instanceof CapabilityTunnelBlock)) {
+    if (!(minecraft.level.getBlockState(hit.getBlockPos()).getBlock() instanceof TunnelBase)) {
       return;
     }
 
