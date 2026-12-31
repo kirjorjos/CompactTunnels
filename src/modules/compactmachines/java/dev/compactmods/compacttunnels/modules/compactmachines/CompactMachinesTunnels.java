@@ -75,6 +75,9 @@ public final class CompactMachinesTunnels {
     BLOCK_ENTITIES.register(modBus);
     DATA_COMPONENTS.register(modBus);
     registerCreate(modBus);
+    if (ModList.get().isLoaded("ae2")) {
+      AeTunnels.register(modBus);
+    }
     modBus.addListener(CompactMachinesTunnels::registerCapabilities);
     modBus.addListener(CompactMachinesTunnels::addToCreativeTab);
 

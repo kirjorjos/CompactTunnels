@@ -174,6 +174,30 @@ public abstract class ChainConveyorBlockEntityMixin implements IChainConveyorEnd
     ((ChainConveyorBlockEntity) (Object) this).updateSpeed = true;
   }
 
+  @Inject(method = "clearContent", at = @At("HEAD"), remap = false)
+  private void compacttunnels$detachPeersOnClear(CallbackInfo ci) {
+    final ChainConveyorBlockEntity self = (ChainConveyorBlockEntity) (Object) this;
+    final Level level = self.getLevel();
+    if (level == null || level.isClientSide()) {
+      return;
+    }
+    for (BlockPos connection : new ArrayList<>(self.connections)) {
+      final BlockPos target = self.getBlockPos().offset(connection);
+      final BlockEntity resolved = ChainTunnelHooks.resolve(level, target);
+      if (resolved instanceof ChainConveyorBlockEntity peer
+          && peer != self
+          && peer.removeConnectionTo(self.getBlockPos())) {
+        continue;
+      }
+      if (resolved == null
+          && ChainTunnelHooks.loadedBlockEntity(level, target)
+              instanceof ChainConveyorBlockEntity peer
+          && peer != self) {
+        peer.removeConnectionTo(self.getBlockPos());
+      }
+    }
+  }
+
   @Redirect(
       method = {
         "canAcceptPackagesFor",

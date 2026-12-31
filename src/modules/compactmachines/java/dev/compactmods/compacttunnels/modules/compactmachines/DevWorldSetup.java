@@ -145,6 +145,7 @@ public final class DevWorldSetup {
     if (!existing.isEmpty()) {
       final Optional<RoomInstance> room = CompactMachines.room(server, existing);
       if (room.isPresent()) {
+        ensureSpawnInitialized(room.get());
         return room.get();
       }
     }
@@ -158,6 +159,7 @@ public final class DevWorldSetup {
 
     try {
       final RoomInstance room = CompactMachines.newRoom(server, template.value(), player.getUUID());
+      ensureSpawnInitialized(room);
       player.getPersistentData().putString(DEV_ROOM_CODE_TAG, room.code());
       RoomChunkGroups.invalidate(server);
       LOGGER.info("Created dev max-size room {} for {}", room.code(), player.getGameProfile().getName());
@@ -166,6 +168,10 @@ public final class DevWorldSetup {
       LOGGER.warn("Could not create dev max-size room", exception);
       return null;
     }
+  }
+
+  private static void ensureSpawnInitialized(RoomInstance room) {
+    CompactMachines.spawnManagers().get(room.code()).spawns();
   }
 
   private static boolean claimAndLoadRoom(ServerPlayer player, RoomInstance room) {

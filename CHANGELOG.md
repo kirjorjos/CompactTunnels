@@ -29,3 +29,7 @@
   - Bridges speed, direction and stress across the wall like a gearbox
   - Uses the capability tunnel texture
   - Connects shafts directly to the machine side without placing a block outside the machine
+- Added AE2 tunnel
+  - Joins AE2 grids across the wall with dense cable capacity, no channel cost and no idle power
+  - Dedicated to the cable/grid crossing, separate from the capability tunnel
+  - Capability tunnel proxies AE2 device capabilities and non-AE P2P faces

@@ -21,7 +21,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-public class CapabilityTunnelBlock extends Block implements EntityBlock, TunnelBase {
+public class CapabilityTunnelBlock extends Block
+    implements EntityBlock, TunnelBase, JadeTunnelBlock {
   public static final MapCodec<CapabilityTunnelBlock> CODEC =
       simpleCodec(CapabilityTunnelBlock::new);
 

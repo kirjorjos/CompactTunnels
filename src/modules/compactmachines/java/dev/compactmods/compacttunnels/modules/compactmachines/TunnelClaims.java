@@ -251,10 +251,17 @@ public final class TunnelClaims {
 
     notifying = true;
     try {
+      final net.minecraft.world.level.block.state.BlockState tunnelState =
+          tunnelLevel.getBlockState(tunnel.pos());
       tunnelLevel.invalidateCapabilities(tunnel.pos());
+      if (tunnelState.getBlock() instanceof TunnelBase) {
+        TunnelBase.invalidateMachine(
+            tunnelLevel,
+            RoomMachineIndex.machineAt(
+                tunnelLevel, tunnel.pos(), tunnelState.getValue(TunnelBase.FACING)));
+      }
 
-      tunnelLevel.updateNeighborsAt(
-          tunnel.pos(), tunnelLevel.getBlockState(tunnel.pos()).getBlock());
+      tunnelLevel.updateNeighborsAt(tunnel.pos(), tunnelState.getBlock());
     } finally {
       notifying = false;
     }

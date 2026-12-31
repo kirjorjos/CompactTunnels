@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import org.slf4j.Logger;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -67,12 +68,18 @@ public final class TunnelJadePlugin implements IWailaPlugin {
   public void register(IWailaCommonRegistration registration) {
     registration.registerBlockDataProvider(TunnelData.INSTANCE, CapabilityTunnelBlock.class);
     registration.registerBlockDataProvider(TunnelData.INSTANCE, CompactMachineBlock.class);
+    if (ModList.get().isLoaded("ae2")) {
+      AeTunnels.registerJadeCommon(registration);
+    }
   }
 
   @Override
   public void registerClient(IWailaClientRegistration registration) {
     registration.registerBlockComponent(TunnelLine.INSTANCE, CapabilityTunnelBlock.class);
     registration.registerBlockComponent(TunnelLine.INSTANCE, CompactMachineBlock.class);
+    if (ModList.get().isLoaded("ae2")) {
+      AeTunnels.registerJadeClient(registration);
+    }
   }
 
   private static void reportFailure(ResourceLocation uid, RuntimeException failure) {
@@ -121,9 +128,9 @@ public final class TunnelJadePlugin implements IWailaPlugin {
       final Player player = accessor.getPlayer();
       final boolean showDetails = accessor.showDetails();
 
-      if (blockEntity instanceof CapabilityTunnelBlockEntity tunnel) {
+      if (blockEntity instanceof ClaimableTunnel tunnel) {
         own.putString("view", VIEW_TUNNEL);
-        if (!fromTunnel(level, tunnel, own, player, showDetails)) {
+        if (!fromTunnel(level, blockEntity, tunnel, own, player, showDetails)) {
           return;
         }
       } else if (blockEntity instanceof BoundCompactMachineBlockEntity machine) {
@@ -140,12 +147,13 @@ public final class TunnelJadePlugin implements IWailaPlugin {
 
     private static boolean fromTunnel(
         ServerLevel level,
-        CapabilityTunnelBlockEntity tunnel,
+        BlockEntity blockEntity,
+        ClaimableTunnel tunnel,
         CompoundTag own,
         @Nullable Player player,
         boolean showDetails) {
       final String roomCode =
-          RoomMachineIndex.roomCodeAt(level, tunnel.getBlockPos(), tunnel.farSide());
+          RoomMachineIndex.roomCodeAt(level, blockEntity.getBlockPos(), tunnel.farSide());
       if (roomCode == null) {
         return false;
       }
@@ -198,23 +206,19 @@ public final class TunnelJadePlugin implements IWailaPlugin {
       }
 
       final BlockState tunnelState = roomLevel.getBlockState(tunnelPos.pos());
-      if (!(tunnelState.getBlock() instanceof CapabilityTunnelBlock)) {
+      if (!(tunnelState.getBlock() instanceof JadeTunnelBlock)
+          || !(tunnelState.getBlock() instanceof TunnelBase)) {
         own.putInt("state", NO_CONNECTION);
         return true;
       }
 
-      final Direction inward = tunnelState.getValue(CapabilityTunnelBlock.FACING).getOpposite();
+      final Direction facing = tunnelState.getValue(TunnelBase.FACING);
+      final Direction inward = facing.getOpposite();
       final BlockPos inside = tunnelPos.pos().relative(inward);
 
       own.putInt("state", CONNECTED);
-      own.putString("side", tunnelState.getValue(CapabilityTunnelBlock.SIDE).getSerializedName());
-      other(
-          own,
-          roomLevel,
-          inside,
-          tunnelState.getValue(CapabilityTunnelBlock.FACING),
-          player,
-          showDetails);
+      own.putString("side", TunnelBase.side(tunnelState).getSerializedName());
+      other(own, roomLevel, inside, facing, player, showDetails);
       return true;
     }
 

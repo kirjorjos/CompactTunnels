@@ -29,6 +29,8 @@ val jeiVersion = providers.gradleProperty("jei_version").get()
 val jadeVersion = providers.gradleProperty("jade_version").get()
 val modmenuVersion = providers.gradleProperty("modmenu_version").get()
 val createVersion = providers.gradleProperty("create_version").get()
+val ae2Version = providers.gradleProperty("ae2_version").get()
+val guidemeVersion = providers.gradleProperty("guideme_version").get()
 val ponderVersion = providers.gradleProperty("ponder_version").get()
 val flywheelVersion = providers.gradleProperty("flywheel_version").get()
 val registrateVersion = providers.gradleProperty("registrate_version").get()
@@ -219,6 +221,10 @@ dependencies {
     compileOnly("com.tterrag.registrate:Registrate:$registrateVersion")
     runtimeOnly("com.tterrag.registrate:Registrate:$registrateVersion")
 
+    compileOnly("maven.modrinth:ae2:$ae2Version")
+    runtimeOnly("maven.modrinth:ae2:$ae2Version")
+    runtimeOnly("maven.modrinth:guideme:$guidemeVersion")
+
     compileOnly("dev.ftb.mods:ftb-chunks-neoforge:2101.1.25")
     compileOnly("dev.ftb.mods:ftb-library-neoforge:2101.1.41")
     compileOnly("dev.ftb.mods:ftb-teams-neoforge:2101.1.9")
@@ -244,6 +250,7 @@ modules.forEach { module ->
         add(module.compileOnlyConfigurationName, compactMachinesApi)
         add(module.compileOnlyConfigurationName, "maven.modrinth:jade:$jadeVersion")
         add(module.compileOnlyConfigurationName, "maven.modrinth:create:$createVersion")
+        add(module.compileOnlyConfigurationName, "maven.modrinth:ae2:$ae2Version")
         add(
             module.compileOnlyConfigurationName,
             "net.createmod.ponder:ponder-neoforge:$ponderVersion+mc$minecraftVersion",

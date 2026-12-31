@@ -352,21 +352,22 @@ IDEAL.wallAtFeet = function()
   return nil
 end
 
-IDEAL.placeTunnelAt = function(wall, slotKey)
+IDEAL.placeTunnelAt = function(wall, slotKey, blockId)
+  blockId = blockId or "compacttunnels:capability_tunnel"
   minecheck.client.keyPress(slotKey or "3")
   assert(IDEAL.aim(wall.x + 0.5, wall.y + 0.5, wall.z + 0.5), "could not aim at the room wall")
   minecheck.client.mousePress(1)
   assert(
-    IDEAL.waitForBlock(wall, "compacttunnels:capability_tunnel", 30),
+    IDEAL.waitForBlock(wall, blockId, 30),
     "the tunnel did not appear in the room wall"
   )
   return wall
 end
 
-IDEAL.placeTunnel = function(slotKey)
+IDEAL.placeTunnel = function(slotKey, blockId)
   local wall = IDEAL.wallAtFeet()
   assert(wall ~= nil, "no room wall at the player's feet to place a tunnel in")
-  return IDEAL.placeTunnelAt(wall, slotKey)
+  return IDEAL.placeTunnelAt(wall, slotKey, blockId)
 end
 
 IDEAL.inward = function(pos)
@@ -638,6 +639,9 @@ IDEAL.unitTest = function(body)
 end
 
 IDEAL.shot = function(name)
+  for _ = 1, 3 do
+    minecheck.wait(0)
+  end
   local suffix = IDEAL.half == "dedicated" and "-dedicated" or ""
   return minecheck.client.captureScreenshot(name .. suffix)
 end

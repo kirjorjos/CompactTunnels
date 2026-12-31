@@ -1,6 +1,7 @@
 {
   "screen.compacttunnels.dev_world": "Dev World",
   "block.compacttunnels.capability_tunnel": "Capability Tunnel",
+  "block.compacttunnels.ae_tunnel": "AE Tunnel",
   "block.compacttunnels.chain_tunnel": "Chain Tunnel",
   "block.compacttunnels.rotation_tunnel": "Rotation Tunnel",
   "compacttunnels.tunnel.no_free_sides": "All six sides of this machine already have a tunnel",
@@ -10,6 +11,9 @@
   "item.compacttunnels.capability_tunnel.side": "Side: %s",
   "item.compacttunnels.capability_tunnel.first_free": "Side: first free side",
   "item.compacttunnels.capability_tunnel.limit": "One tunnel per machine side, six per machine",
+  "item.compacttunnels.ae_tunnel.side": "Side: %s",
+  "item.compacttunnels.ae_tunnel.first_free": "Side: first free side",
+  "item.compacttunnels.ae_tunnel.limit": "One tunnel per machine side, six per machine",
   "config.jade.plugin_compacttunnels.tunnel_line": "Tunnel connection lines",
   "config.compacttunnels.tooltip": "Tooltip",
   "config.compacttunnels.tooltip.ghost_block": "Tunneled tooltip",

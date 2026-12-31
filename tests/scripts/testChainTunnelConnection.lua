@@ -428,4 +428,37 @@ IDEAL.unitTest(function()
     sawMirror,
     "a package travelling from the overworld was not mirrored onto the interior chain conveyor"
   )
+
+  IDEAL.cmd(string.format(
+    "execute in %s run forceload remove %d %d %d %d",
+    roomDim,
+    insideConveyor.x - 16,
+    insideConveyor.z - 16,
+    insideConveyor.x + 16,
+    insideConveyor.z + 16
+  ))
+  minecheck.wait(1)
+
+  IDEAL.cmd(string.format(
+    "execute in minecraft:overworld run setblock %d %d %d minecraft:air",
+    outsideConveyor.x,
+    outsideConveyor.y,
+    outsideConveyor.z
+  ))
+  minecheck.wait(1)
+  IDEAL.cmd(string.format(
+    "execute in %s run setblock %d %d %d minecraft:air",
+    roomDim,
+    wall.x,
+    wall.y,
+    wall.z
+  ))
+  minecheck.wait(1)
+  IDEAL.leaveRoom()
+  minecheck.wait(2)
+  local strayItems = minecheck.client.findNearbyEntities("minecraft:item")
+  assert(
+    #strayItems == 0,
+    "removing the chain tunnel dropped " .. #strayItems .. " stale chain item(s)"
+  )
 end)

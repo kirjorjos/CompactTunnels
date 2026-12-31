@@ -44,7 +44,7 @@ public class CapabilityTunnelItem extends BlockItem {
 
   private InteractionResult placeInWall(UseOnContext context) {
     if (!(context.getLevel() instanceof ServerLevel level)
-        || !(getBlock() instanceof CapabilityTunnelBlock block)) {
+        || !(getBlock() instanceof TunnelBase block)) {
       return InteractionResult.PASS;
     }
 
@@ -74,7 +74,7 @@ public class CapabilityTunnelItem extends BlockItem {
       return InteractionResult.FAIL;
     }
 
-    block.setPlacedBy(level, pos, state, player, stack);
+    getBlock().setPlacedBy(level, pos, state, player, stack);
     level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, state));
 
     final SoundType sound = state.getSoundType();
@@ -114,14 +114,21 @@ public class CapabilityTunnelItem extends BlockItem {
     final Direction carried = stack.get(CompactMachinesTunnels.TUNNEL_SIDE.get());
     tooltipComponents.add(
         (carried == null
-                ? Component.translatable("item.compacttunnels.capability_tunnel.first_free")
-                : Component.translatable(
-                    "item.compacttunnels.capability_tunnel.side", sideName(carried)))
+                ? Component.translatable(tooltipKey("first_free"))
+                : Component.translatable(tooltipKey("side"), sideName(carried)))
             .withStyle(ChatFormatting.GRAY));
 
     tooltipComponents.add(
-        Component.translatable("item.compacttunnels.capability_tunnel.limit")
-            .withStyle(ChatFormatting.DARK_GRAY));
+        Component.translatable(tooltipKey("limit")).withStyle(ChatFormatting.DARK_GRAY));
+  }
+
+  private String tooltipKey(String suffix) {
+    final String descriptionId = getBlock().getDescriptionId();
+    final String itemId =
+        descriptionId.startsWith("block.")
+            ? "item." + descriptionId.substring("block.".length())
+            : descriptionId;
+    return itemId + "." + suffix;
   }
 
   static Component sideName(Direction side) {

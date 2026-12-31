@@ -32,6 +32,11 @@ local TESTS = {
   "testChainFrogportInsideUnloaded.lua",
   "testChainFrogportOutsideUnloaded.lua",
   "testFtbcChunksScreenHover.lua",
+  "testAeTunnelUx.lua",
+  "testAeGridBridge.lua",
+  "testAeP2P.lua",
+  "testAeCapabilityTunnel.lua",
+  "testAeChannels.lua",
 }
 
 local TEST_SECONDS = 300
@@ -62,6 +67,11 @@ local PHASE_EXPECTED_SECONDS = {
   ["testChainFrogportInsideUnloaded.lua"] = 90,
   ["testChainFrogportOutsideUnloaded.lua"] = 90,
   ["testFtbcChunksScreenHover.lua"] = 30,
+  ["testAeTunnelUx.lua"] = 45,
+  ["testAeGridBridge.lua"] = 90,
+  ["testAeP2P.lua"] = 75,
+  ["testAeCapabilityTunnel.lua"] = 100,
+  ["testAeChannels.lua"] = 60,
 }
 
 local function phaseName(label, name)

@@ -55,3 +55,10 @@ type = "optional"
 versionRange = "[6.0.10,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.compacttunnels]]
+modId = "ae2"
+type = "optional"
+versionRange = "[19.2.20,)"
+ordering = "AFTER"
+side = "BOTH"

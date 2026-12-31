@@ -61,22 +61,26 @@ end
 
 CHAIN_FROGPORT.setBlock = setBlock
 
-local function placeMotor(conveyor, dimension)
+local function placeMotor(conveyor, dimension, speed)
   local motor = { x = conveyor.x, y = conveyor.y + 1, z = conveyor.z }
-  IDEAL.cmd(string.format(
+  local block = "create:creative_motor[facing=down]"
+  if speed ~= nil then
+    block = block .. "{ScrollValue:" .. speed .. "}"
+  end
+  local cmd = string.format(
     commandIn(
       dimension,
-      "setblock %d %d %d create:creative_motor[facing=down]"
+      "setblock %d %d %d " .. block
     ),
     motor.x,
     motor.y,
     motor.z
-  ))
-  IDEAL.step(1)
-  IDEAL.resume()
+  )
+  IDEAL.cmd(cmd)
+  minecheck.wait(1)
   local data = IDEAL.blockData(motor, dimension or OVERWORLD)
   assert(
-    data ~= nil,
+    data ~= nil and data.id == "create:creative_motor",
     "the creative motor above " .. conveyor.x .. "," .. conveyor.y .. "," .. conveyor.z
   )
   return motor
@@ -107,7 +111,7 @@ end
 
 CHAIN_FROGPORT.configureTarget = configureTarget
 
-function CHAIN_FROGPORT.setup(motorSide)
+function CHAIN_FROGPORT.setup(motorSide, motorSpeed)
   local y = IDEAL.stageY or IDEAL.surface()
 
   IDEAL.placeMachine()
@@ -215,7 +219,7 @@ function CHAIN_FROGPORT.setup(motorSide)
 
   local motor = nil
   if motorSide == "inside" then
-    motor = placeMotor(insideConveyor, roomDim)
+    motor = placeMotor(insideConveyor, roomDim, motorSpeed)
   end
 
   IDEAL.leaveRoom()
@@ -261,7 +265,7 @@ function CHAIN_FROGPORT.setup(motorSide)
   configureTarget(outsideFrogport, outsideConveyor, "outside", OVERWORLD)
 
   if motorSide == "outside" then
-    motor = placeMotor(outsideConveyor, OVERWORLD)
+    motor = placeMotor(outsideConveyor, OVERWORLD, motorSpeed)
   end
 
   IDEAL.cmd(string.format(

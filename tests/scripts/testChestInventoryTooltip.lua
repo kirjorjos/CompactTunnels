@@ -15,6 +15,7 @@ IDEAL.unitTest(function()
   local tunnel = IDEAL.placeTunnel()
 
   assert(IDEAL.aim(tunnel.x + 0.5, tunnel.y + 0.5, tunnel.z + 0.5), "could not look at the tunnel")
+  minecheck.wait(1)
   IDEAL.step(10)
   assert(IDEAL.shot("tooltip-chest-inventory") ~= nil, "the capture failed")
 end)
