@@ -41,7 +41,8 @@ public abstract class KineticNetworkMixin {
   @Inject(method = "calculateStress", at = @At("RETURN"), cancellable = true, remap = false)
   private void compacttunnels$calculateStress(CallbackInfoReturnable<Float> cir) {
     final KineticNetwork self = (KineticNetwork) (Object) this;
-    final float extra = RotationTunnelBridge.extraStress(self) + ChainTunnelKinetics.extraStress(self);
+    final float extra =
+        RotationTunnelBridge.extraStress(self) + ChainTunnelKinetics.extraStress(self);
     if (extra != 0) {
       cir.setReturnValue(cir.getReturnValueF() + extra);
     }

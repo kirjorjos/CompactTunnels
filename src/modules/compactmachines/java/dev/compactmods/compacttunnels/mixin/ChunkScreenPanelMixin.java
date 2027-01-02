@@ -32,7 +32,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ChunkScreenPanel.class)
 public abstract class ChunkScreenPanelMixin {
   private static final ImageIcon COMPACTTUNNELS_FORCE_LOAD_ICON =
-      new ImageIcon(ResourceLocation.fromNamespaceAndPath("ftbchunks", "textures/force_loaded.png"));
+      new ImageIcon(
+          ResourceLocation.fromNamespaceAndPath("ftbchunks", "textures/force_loaded.png"));
   private static final ImageIcon COMPACTTUNNELS_CHECKERED_ICON =
       new ImageIcon(ResourceLocation.fromNamespaceAndPath("ftbchunks", "textures/checkered.png"));
 
@@ -87,8 +88,7 @@ public abstract class ChunkScreenPanelMixin {
           && button instanceof ChunkButtonAccess access) {
         final XZ chunkPos = access.compacttunnels$chunkPos();
         final ResourceLocation groupId =
-            ClientRoomGroups.groupIdFor(
-                dimension, new ChunkPos(chunkPos.x(), chunkPos.z()));
+            ClientRoomGroups.groupIdFor(dimension, new ChunkPos(chunkPos.x(), chunkPos.z()));
         if (groupId != null) {
           activeGroups.add(groupId);
         }
@@ -108,14 +108,7 @@ public abstract class ChunkScreenPanelMixin {
         continue;
       }
       compacttunnels$drawHighlight(
-          graphics,
-          display,
-          startChunkX,
-          startChunkZ,
-          sx,
-          sy,
-          maxWidth,
-          maxHeight);
+          graphics, display, startChunkX, startChunkZ, sx, sy, maxWidth, maxHeight);
     }
   }
 
@@ -193,7 +186,8 @@ public abstract class ChunkScreenPanelMixin {
         bottom,
         () -> {
           Color4I.WHITE.withAlpha(100).draw(graphics, rx1, rz1, rx2 - rx1, rz2 - rz1);
-          final Icon checkered = COMPACTTUNNELS_CHECKERED_ICON.withColor(Color4I.GRAY.withAlpha(150));
+          final Icon checkered =
+              COMPACTTUNNELS_CHECKERED_ICON.withColor(Color4I.GRAY.withAlpha(150));
           final int minCx = Mth.floor(display.minBlockX() / 16.0);
           final int maxCx = Mth.floor((display.maxBlockX() - 1) / 16.0);
           final int minCz = Mth.floor(display.minBlockZ() / 16.0);

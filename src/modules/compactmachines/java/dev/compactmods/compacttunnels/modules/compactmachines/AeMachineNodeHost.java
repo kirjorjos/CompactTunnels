@@ -51,8 +51,7 @@ final class AeMachineNodeHost implements IInWorldGridNodeHost {
     return tunnel.matchesOutside(machineLevel, machinePos, dir) ? tunnel : null;
   }
 
-  @Nullable
-  @Override
+  @Nullable @Override
   public IGridNode getGridNode(Direction dir) {
     final AeTunnelBlockEntity tunnel = tunnel(dir);
     return tunnel == null ? null : tunnel.outsideNode(dir);

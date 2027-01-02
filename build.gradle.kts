@@ -12,6 +12,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.tasks.Sync
+import org.gradle.api.tasks.bundling.Jar
 
 plugins {
     java
@@ -21,7 +22,7 @@ plugins {
 }
 
 val modId = providers.gradleProperty("mod_id").get()
-val modVersion = providers.gradleProperty("mod_version").get()
+val modVersion = providers.gradleProperty("compacttunnels.version").get()
 val minecraftVersion = providers.gradleProperty("minecraft_version").get()
 val neoVersion = providers.gradleProperty("neo_version").get()
 val mekanismVersion = providers.gradleProperty("mekanism_version").get()
@@ -350,6 +351,10 @@ val minecheckTasks =
         "minecheckFtbcUpdateSeed",
         "minecheckFtbcUpdateVerify",
         "minecheckFtbcUpdate",
+        "testNeoforgeAll",
+        "testNeoforgeShots",
+        "productionJar",
+        "shadowJar",
     )
 
 tasks.matching { it.name in minecheckTasks + setOf("compileJava", "runClient", "runServer") }
@@ -357,7 +362,7 @@ tasks.matching { it.name in minecheckTasks + setOf("compileJava", "runClient", "
 
 spotless {
     java {
-        googleJavaFormat("1.28.0").skipJavadocFormatting()
+        googleJavaFormat("1.30.0").skipJavadocFormatting()
         removeUnusedImports()
         importOrder()
         formatAnnotations()
@@ -711,7 +716,7 @@ tasks.register("minecheckFtbcUpdate") {
 }
 
 tasks.named("test") {
-    dependsOn("minecheckShots")
+    dependsOn("spotlessCheck", "minecheckShots")
 }
 
 val minecheckShotsManifest =
@@ -807,6 +812,37 @@ tasks.register("generateLocalBaselines") {
     description =
         "Runs the baseline flow and writes this machine's confirmed captures to tests/local-baselines."
     dependsOn("minecheckShots")
+}
+
+tasks.named<Jar>("jar") {
+    archiveBaseName.set("CompactTunnels-neoforge-$minecraftVersion")
+    archiveVersion.set(modVersion)
+}
+
+tasks.register("productionJar") {
+    group = "build"
+    description = "Builds the loadable mod jar for the release."
+    dependsOn(tasks.named("jar"))
+}
+
+tasks.register("shadowJar") {
+    group = "build"
+    description = "Builds the release jar expected by the shared release workflow."
+    dependsOn(tasks.named("jar"))
+}
+
+tasks.register("testNeoforgeAll") {
+    group = "verification"
+    description = "Runs the NeoForge lifecycle suite expected by the shared lifecycle workflow."
+    dependsOn(minecheckTestTask)
+}
+
+tasks.register<Sync>("testNeoforgeShots") {
+    group = "verification"
+    description = "Captures screenshots for the shared screenshots workflow."
+    dependsOn(minecheckShotsReport)
+    from(minecheckRunDir.dir("screenshots"))
+    into(layout.projectDirectory.dir("src/neoforge/mod/run/client/screenshots"))
 }
 
 tasks.processResources {

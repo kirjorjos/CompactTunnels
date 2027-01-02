@@ -87,8 +87,7 @@ public final class ChainTunnelKinetics {
   }
 
   @Nullable private static KineticNetwork remoteNetwork(KineticNetwork network) {
-    for (ChainTunnelBlockEntity.ChainTunnelStandIn standIn :
-        ChainTunnelBlockEntity.standIns()) {
+    for (ChainTunnelBlockEntity.ChainTunnelStandIn standIn : ChainTunnelBlockEntity.standIns()) {
       if (standIn.isRemoved()) {
         continue;
       }
@@ -153,8 +152,7 @@ public final class ChainTunnelKinetics {
     if (be instanceof ChainTunnelKineticEndpoint) {
       return !be.isRemoved();
     }
-    final BlockEntity current =
-        ChainTunnelHooks.loadedBlockEntity(be.getLevel(), be.getBlockPos());
+    final BlockEntity current = ChainTunnelHooks.loadedBlockEntity(be.getLevel(), be.getBlockPos());
     return current == be;
   }
 }

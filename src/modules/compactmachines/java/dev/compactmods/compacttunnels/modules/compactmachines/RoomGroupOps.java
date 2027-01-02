@@ -13,7 +13,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
@@ -27,13 +26,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class RoomGroupOps {
   private RoomGroupOps() {}
 
-  @Nullable
-  public static RoomGroup groupAt(ChunkDimPos pos) {
+  @Nullable public static RoomGroup groupAt(ChunkDimPos pos) {
     return groupAt(ClaimedChunkManagerImpl.getInstance(), pos);
   }
 
-  @Nullable
-  public static RoomGroup groupAt(@Nullable ClaimedChunkManagerImpl manager, ChunkDimPos pos) {
+  @Nullable public static RoomGroup groupAt(@Nullable ClaimedChunkManagerImpl manager, ChunkDimPos pos) {
     if (manager == null) {
       return null;
     }
@@ -51,8 +48,7 @@ public final class RoomGroupOps {
     return RoomChunkGroups.findGroup(level, pos.chunkPos()).orElse(null);
   }
 
-  @Nullable
-  public static RoomGroup groupAt(ClaimedChunkImpl chunk) {
+  @Nullable public static RoomGroup groupAt(ClaimedChunkImpl chunk) {
     return groupAt(chunk.getTeamData().getManager(), chunk.getPos());
   }
 
@@ -135,12 +131,10 @@ public final class RoomGroupOps {
 
     final ResourceKey<Level> dimension = group.chunks().iterator().next().dimension();
     PacketDistributor.sendToAllPlayers(
-        new RoomGroupSyncPayload(
-            dimension, false, List.of(SyncedRoomGroup.from(group))));
+        new RoomGroupSyncPayload(dimension, false, List.of(SyncedRoomGroup.from(group))));
   }
 
-  public static void syncSnapshot(
-      @Nullable MinecraftServer server, @Nullable ServerPlayer target) {
+  public static void syncSnapshot(@Nullable MinecraftServer server, @Nullable ServerPlayer target) {
     if (server == null) {
       return;
     }
@@ -163,8 +157,7 @@ public final class RoomGroupOps {
     }
 
     final List<SyncedRoomGroup> synced = groups.stream().map(SyncedRoomGroup::from).toList();
-    final RoomGroupSyncPayload payload =
-        new RoomGroupSyncPayload(dimension, true, synced);
+    final RoomGroupSyncPayload payload = new RoomGroupSyncPayload(dimension, true, synced);
     if (target != null) {
       PacketDistributor.sendToPlayer(target, payload);
     } else {
@@ -176,8 +169,7 @@ public final class RoomGroupOps {
     syncSnapshot(player.server, player);
   }
 
-  @Nullable
-  private static ResourceKey<Level> compactDimension(MinecraftServer server) {
+  @Nullable private static ResourceKey<Level> compactDimension(MinecraftServer server) {
     try {
       return CompactDimension.forServer(server).dimension();
     } catch (MissingDimensionException ignored) {

@@ -44,7 +44,6 @@ final class AeCapabilityCompat {
             MachineOutsideEnd.handler(
                 machine,
                 side,
-                (farLevel, pos, querySide) ->
-                    farLevel.getCapability(capability, pos, querySide)));
+                (farLevel, pos, querySide) -> farLevel.getCapability(capability, pos, querySide)));
   }
 }

@@ -66,7 +66,8 @@ public final class ClientRoomGroups {
     boolean changed;
     synchronized (state) {
       state.loaded = true;
-      changed = payload.replaceAll() && (!state.displays.isEmpty() || !state.chunkGroupIds.isEmpty());
+      changed =
+          payload.replaceAll() && (!state.displays.isEmpty() || !state.chunkGroupIds.isEmpty());
       if (payload.replaceAll()) {
         state.displays.clear();
         state.chunkGroupIds.clear();
@@ -136,8 +137,7 @@ public final class ClientRoomGroups {
     }
   }
 
-  @Nullable
-  public static ResourceLocation groupIdFor(MapDimension dimension, ChunkPos pos) {
+  @Nullable public static ResourceLocation groupIdFor(MapDimension dimension, ChunkPos pos) {
     final State state = stateFor(dimension);
     synchronized (state) {
       return state.chunkGroupIds.get(pos);
@@ -154,8 +154,7 @@ public final class ClientRoomGroups {
     }
   }
 
-  @Nullable
-  public static RoomGroupDisplay displayFor(
+  @Nullable public static RoomGroupDisplay displayFor(
       MapDimension dimension, @Nullable ResourceLocation groupId) {
     if (groupId == null) {
       return null;
@@ -180,8 +179,7 @@ public final class ClientRoomGroups {
         }
         final RoomGroupDisplay display = state.displays.get(entry.getKey());
         if (display != null) {
-          result.add(
-              new VisibleGroup(display, groupState.team, !groupState.forceLoaded.isEmpty()));
+          result.add(new VisibleGroup(display, groupState.team, !groupState.forceLoaded.isEmpty()));
         }
       }
       return result;
@@ -225,7 +223,8 @@ public final class ClientRoomGroups {
     try {
       Files.createDirectories(dimension.directory);
       Files.write(dimension.directory.resolve(DATA_FILE), data);
-    } catch (IOException ignored) { }
+    } catch (IOException ignored) {
+    }
   }
 
   public static void saveAllAndClear() {
@@ -292,8 +291,7 @@ public final class ClientRoomGroups {
     }
   }
 
-  @Nullable
-  private static ResourceLocation effectiveGroupIdLocked(State state, ChunkPos pos) {
+  @Nullable private static ResourceLocation effectiveGroupIdLocked(State state, ChunkPos pos) {
     final ChunkData data = state.chunkData.get(pos);
     if (data == null || !data.claimed()) {
       return null;
@@ -312,7 +310,8 @@ public final class ClientRoomGroups {
       if (groupId == null) {
         continue;
       }
-      final GroupState groupState = state.groups.computeIfAbsent(groupId, ignored -> new GroupState());
+      final GroupState groupState =
+          state.groups.computeIfAbsent(groupId, ignored -> new GroupState());
       groupState.claimed.add(entry.getKey());
       if (data.forceLoaded()) {
         groupState.forceLoaded.add(entry.getKey());

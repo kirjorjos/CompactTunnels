@@ -23,8 +23,7 @@ public abstract class KineticBlockEntityMixin implements IKineticBlockEntity {
       remap = false)
   private BlockEntity compacttunnels$resolve(Level level, BlockPos pos) {
     final KineticBlockEntity self = (KineticBlockEntity) (Object) this;
-    final BlockEntity rotation =
-        RotationTunnelHooks.blockEntityFor(level, pos, self.getBlockPos());
+    final BlockEntity rotation = RotationTunnelHooks.blockEntityFor(level, pos, self.getBlockPos());
     if (rotation != null) {
       return rotation;
     }

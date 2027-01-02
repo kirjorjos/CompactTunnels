@@ -32,6 +32,5 @@ public final class TunnelServerConfig {
   public static void setAllowRadioactiveChemicals(boolean allow) {
     ALLOW_RADIOACTIVE_CHEMICALS.set(allow);
     ALLOW_RADIOACTIVE_CHEMICALS.save();
-
   }
 }

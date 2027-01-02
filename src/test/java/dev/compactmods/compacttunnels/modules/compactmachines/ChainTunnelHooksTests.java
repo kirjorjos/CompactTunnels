@@ -39,10 +39,8 @@ class ChainTunnelHooksTests {
   void secondStrandRimFollowsTheStatsTangentRatherThanAStaleReversedFlag() {
     final float direction = 180f;
 
-    assertEquals(
-        215f, ChainTunnelHooks.rimAngleFromTangent(direction, direction - 35f), 0.001f);
-    assertEquals(
-        145f, ChainTunnelHooks.rimAngleFromTangent(direction, direction + 35f), 0.001f);
+    assertEquals(215f, ChainTunnelHooks.rimAngleFromTangent(direction, direction - 35f), 0.001f);
+    assertEquals(145f, ChainTunnelHooks.rimAngleFromTangent(direction, direction + 35f), 0.001f);
     assertEquals(215f, ChainTunnelHooks.fallbackRimAngle(direction, false), 0.001f);
     assertEquals(145f, ChainTunnelHooks.fallbackRimAngle(direction, true), 0.001f);
   }
@@ -67,10 +65,8 @@ class ChainTunnelHooksTests {
         Map.of(BlockPos.ZERO, List.of(travelling));
 
     assertTrue(ChainTunnelHooks.hasPackageWithNetId(List.of(looping), Map.of(), 7));
-    assertTrue(
-        ChainTunnelHooks.hasPackageWithNetId(List.of(looping), travellingMap, 9));
-    assertFalse(
-        ChainTunnelHooks.hasPackageWithNetId(List.of(looping), travellingMap, 11));
+    assertTrue(ChainTunnelHooks.hasPackageWithNetId(List.of(looping), travellingMap, 9));
+    assertFalse(ChainTunnelHooks.hasPackageWithNetId(List.of(looping), travellingMap, 11));
   }
 
   private static void assertVec(Vec3 expected, Vec3 actual) {

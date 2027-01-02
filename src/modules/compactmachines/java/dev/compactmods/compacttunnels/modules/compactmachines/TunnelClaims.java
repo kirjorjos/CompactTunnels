@@ -58,7 +58,9 @@ public final class TunnelClaims {
   }
 
   static int used(
-      MinecraftServer server, String roomCode, @Nullable net.minecraft.world.level.block.Block block) {
+      MinecraftServer server,
+      String roomCode,
+      @Nullable net.minecraft.world.level.block.Block block) {
     final Map<Direction, GlobalPos> claimed = BY_ROOM.get(roomCode);
     if (claimed == null) {
       return 0;

@@ -18,8 +18,7 @@ class TunnelClaimsTests {
   @Test
   void firstFreeStartsAtTheRequestedSideAndDefaultsToNorth() {
     assertEquals(Direction.NORTH, TunnelClaims.firstFree(null, "unit-first-free"));
-    assertEquals(
-        Direction.WEST, TunnelClaims.firstFree(null, "unit-first-free", Direction.WEST));
+    assertEquals(Direction.WEST, TunnelClaims.firstFree(null, "unit-first-free", Direction.WEST));
   }
 
   @Test

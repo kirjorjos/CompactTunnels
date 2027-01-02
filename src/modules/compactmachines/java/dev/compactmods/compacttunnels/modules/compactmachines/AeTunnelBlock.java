@@ -3,7 +3,6 @@ package dev.compactmods.compacttunnels.modules.compactmachines;
 import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -21,8 +20,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-public class AeTunnelBlock extends Block
-    implements EntityBlock, TunnelBase, JadeTunnelBlock {
+public class AeTunnelBlock extends Block implements EntityBlock, TunnelBase, JadeTunnelBlock {
   public static final MapCodec<AeTunnelBlock> CODEC = simpleCodec(AeTunnelBlock::new);
 
   public AeTunnelBlock(Properties properties) {

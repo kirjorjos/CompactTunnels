@@ -37,19 +37,14 @@ final class AeDevCommand {
 
     final RequiredArgumentBuilder<CommandSourceStack, Integer> zArg =
         Commands.argument("z", IntegerArgumentType.integer())
-            .then(
-                Commands.literal("used")
-                    .executes(ctx -> report(ctx.getSource(), ctx, Stat.USED)))
-            .then(
-                Commands.literal("max")
-                    .executes(ctx -> report(ctx.getSource(), ctx, Stat.MAX)))
+            .then(Commands.literal("used").executes(ctx -> report(ctx.getSource(), ctx, Stat.USED)))
+            .then(Commands.literal("max").executes(ctx -> report(ctx.getSource(), ctx, Stat.MAX)))
             .then(
                 Commands.literal("powered")
                     .executes(ctx -> report(ctx.getSource(), ctx, Stat.POWERED)));
     final var yArg = Commands.argument("y", IntegerArgumentType.integer()).then(zArg);
     final var xArg = Commands.argument("x", IntegerArgumentType.integer()).then(yArg);
-    final var dimArg =
-        Commands.argument("dimension", ResourceLocationArgument.id()).then(xArg);
+    final var dimArg = Commands.argument("dimension", ResourceLocationArgument.id()).then(xArg);
     final LiteralArgumentBuilder<CommandSourceStack> stats =
         Commands.literal("aestats").then(dimArg);
 

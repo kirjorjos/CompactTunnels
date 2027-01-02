@@ -42,12 +42,7 @@ public record SyncedRoomGroup(
     final List<ChunkPos> chunks =
         group.chunks().stream().map(pos -> new ChunkPos(pos.x(), pos.z())).toList();
     return new SyncedRoomGroup(
-        group.id(),
-        display.originX(),
-        display.originZ(),
-        display.width(),
-        display.depth(),
-        chunks);
+        group.id(), display.originX(), display.originZ(), display.width(), display.depth(), chunks);
   }
 
   public RoomGroupDisplay display() {

@@ -127,7 +127,8 @@ public class ChainTunnelBlockEntity extends ChainTunnelKineticEndpoint
       existing.removeFromOwner();
     }
 
-    final ChainTunnelStandIn standIn = new ChainTunnelStandIn(this, machineLevel, pos, machine.pos());
+    final ChainTunnelStandIn standIn =
+        new ChainTunnelStandIn(this, machineLevel, pos, machine.pos());
     standIn.setLevel(machineLevel);
     outside = standIn;
     outsidePos = targetPos;
@@ -342,7 +343,7 @@ public class ChainTunnelBlockEntity extends ChainTunnelKineticEndpoint
     for (BlockPos connection : connections) {
       final BlockPos targetPos = worldPosition.offset(connection);
       if (ChainTunnelHooks.loadedBlockEntity(level, targetPos)
-          instanceof ChainConveyorBlockEntity conveyor
+              instanceof ChainConveyorBlockEntity conveyor
           && !(conveyor instanceof ChainTunnelBlockEntity)) {
         conveyor.notifyUpdate();
       }

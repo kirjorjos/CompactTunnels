@@ -22,8 +22,7 @@ public abstract class GeneratingKineticBlockEntityMixin {
       remap = false)
   private BlockEntity compacttunnels$resolve(Level level, BlockPos pos) {
     final GeneratingKineticBlockEntity self = (GeneratingKineticBlockEntity) (Object) this;
-    final BlockEntity rotation =
-        RotationTunnelHooks.blockEntityFor(level, pos, self.getBlockPos());
+    final BlockEntity rotation = RotationTunnelHooks.blockEntityFor(level, pos, self.getBlockPos());
     if (rotation != null) {
       return rotation;
     }

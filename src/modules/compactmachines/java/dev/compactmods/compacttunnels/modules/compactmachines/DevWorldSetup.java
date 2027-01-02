@@ -8,9 +8,9 @@ import dev.compactmods.machines.api.room.RoomInstance;
 import dev.compactmods.machines.api.room.template.RoomTemplate;
 import dev.compactmods.machines.api.room.template.RoomTemplateHelper;
 import dev.compactmods.machines.machine.Machines;
+import dev.ftb.mods.ftbchunks.data.ChunkTeamDataImpl;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkImpl;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl;
-import dev.ftb.mods.ftbchunks.data.ChunkTeamDataImpl;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
 import java.util.HashMap;
 import java.util.Map;
@@ -162,7 +162,8 @@ public final class DevWorldSetup {
       ensureSpawnInitialized(room);
       player.getPersistentData().putString(DEV_ROOM_CODE_TAG, room.code());
       RoomChunkGroups.invalidate(server);
-      LOGGER.info("Created dev max-size room {} for {}", room.code(), player.getGameProfile().getName());
+      LOGGER.info(
+          "Created dev max-size room {} for {}", room.code(), player.getGameProfile().getName());
       return room;
     } catch (MissingDimensionException exception) {
       LOGGER.warn("Could not create dev max-size room", exception);
@@ -185,7 +186,8 @@ public final class DevWorldSetup {
     }
 
     final CommandSourceStack source =
-        player.server
+        player
+            .server
             .createCommandSourceStack()
             .withPermission(Commands.LEVEL_GAMEMASTERS)
             .withSuppressedOutput();

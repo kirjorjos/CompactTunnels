@@ -43,13 +43,11 @@ public abstract class MapChunkMixin implements MapChunkAccess {
     MapManager.getInstance()
         .ifPresent(
             mgr ->
-                mgr.addPendingUpdateEvent(
-                    team, actual.dim(region.dimension.dimension), dateInfo));
+                mgr.addPendingUpdateEvent(team, actual.dim(region.dimension.dimension), dateInfo));
   }
 
   @Inject(method = "connects", at = @At("HEAD"), cancellable = true)
-  private void compacttunnels$connects(
-      MapChunk other, CallbackInfoReturnable<Boolean> callback) {
+  private void compacttunnels$connects(MapChunk other, CallbackInfoReturnable<Boolean> callback) {
     if (other == null) {
       return;
     }

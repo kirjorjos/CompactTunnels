@@ -26,9 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChainConveyorBlockEntity.class)
 public abstract class ChainConveyorBlockEntityMixin implements IChainConveyorEndpoint {
-  @Unique
-  private final Map<BlockPos, BlockPos> compacttunnels$incomingTargets = new HashMap<>();
-
+  @Unique private final Map<BlockPos, BlockPos> compacttunnels$incomingTargets = new HashMap<>();
 
   @Inject(method = "prepareStats", at = @At("TAIL"), remap = false)
   private void compacttunnels$restoreIncomingStats(CallbackInfo ci) {
@@ -119,8 +117,7 @@ public abstract class ChainConveyorBlockEntityMixin implements IChainConveyorEnd
     }
     final ChainConveyorBlockEntity self = (ChainConveyorBlockEntity) (Object) this;
     compacttunnels$incomingTargets.clear();
-    final ListTag incomingList =
-        compound.getList("CompactTunnelsIncoming", Tag.TAG_COMPOUND);
+    final ListTag incomingList = compound.getList("CompactTunnelsIncoming", Tag.TAG_COMPOUND);
     if (incomingList.isEmpty()) {
       return;
     }
@@ -139,8 +136,7 @@ public abstract class ChainConveyorBlockEntityMixin implements IChainConveyorEnd
         continue;
       }
       final ChainConveyorBlockEntity.ConnectionStats incoming =
-          ChainTunnelHooks.incomingStats(
-              self, target, self.connectionStats.get(target));
+          ChainTunnelHooks.incomingStats(self, target, self.connectionStats.get(target));
       if (incoming == null) {
         continue;
       }

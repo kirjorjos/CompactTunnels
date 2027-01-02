@@ -73,8 +73,7 @@ public final class DevRoomSeedCommand {
                                 ctx -> {
                                   if (!ModList.get().isLoaded("ftbchunks")) {
                                     ctx.getSource()
-                                        .sendFailure(
-                                            Component.literal("FTB Chunks is not loaded"));
+                                        .sendFailure(Component.literal("FTB Chunks is not loaded"));
                                     return 0;
                                   }
                                   return FtbcDevCommandSupport.report(ctx.getSource());

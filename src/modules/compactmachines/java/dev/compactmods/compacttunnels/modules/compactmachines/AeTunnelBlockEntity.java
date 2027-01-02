@@ -11,7 +11,6 @@ import appeng.api.util.AECableType;
 import appeng.api.util.AEColor;
 import dev.compactmods.machines.api.room.RoomInstance;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,7 +23,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -214,8 +212,7 @@ public class AeTunnelBlockEntity extends BlockEntity
         ACTIVE.remove(tunnel);
         continue;
       }
-      if (tunnel.level instanceof ServerLevel serverLevel
-          && serverLevel.getServer() == server) {
+      if (tunnel.level instanceof ServerLevel serverLevel && serverLevel.getServer() == server) {
         tunnel.tickBridge(serverLevel);
       }
     }
@@ -257,9 +254,7 @@ public class AeTunnelBlockEntity extends BlockEntity
     final Direction side = side();
     if (outsideNode != null
         && outsideNode.isReady()
-        && (outsideMachine == null
-            || !outsideMachine.equals(machine)
-            || outsideSide != side)) {
+        && (outsideMachine == null || !outsideMachine.equals(machine) || outsideSide != side)) {
       destroyOutside();
     }
 
@@ -450,8 +445,7 @@ public class AeTunnelBlockEntity extends BlockEntity
     return outsideNode.getNode();
   }
 
-  @Nullable
-  @Override
+  @Nullable @Override
   public IGridNode getGridNode(Direction dir) {
     if (!AeTunnelPolicy.roomHostMatches(farSide(), dir)) {
       return null;

@@ -22,15 +22,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(RotationPropagator.class)
 public abstract class RotationPropagatorMixin {
-  @Shadow private static void propagateNewSource(KineticBlockEntity currentTE) {
+  @Shadow
+  private static void propagateNewSource(KineticBlockEntity currentTE) {
     throw new AssertionError();
   }
 
-  @Shadow private static void propagateMissingSource(KineticBlockEntity updateTE) {
+  @Shadow
+  private static void propagateMissingSource(KineticBlockEntity updateTE) {
     throw new AssertionError();
   }
 
-  @Shadow private static List<KineticBlockEntity> getConnectedNeighbours(KineticBlockEntity be) {
+  @Shadow
+  private static List<KineticBlockEntity> getConnectedNeighbours(KineticBlockEntity be) {
     throw new AssertionError();
   }
 
@@ -62,8 +65,7 @@ public abstract class RotationPropagatorMixin {
       BlockPos neighbourPos,
       CallbackInfoReturnable<KineticBlockEntity> cir) {
     final BlockState hooked =
-        RotationTunnelHooks.stateFor(
-            currentTE.getLevel(), neighbourPos, currentTE.getBlockPos());
+        RotationTunnelHooks.stateFor(currentTE.getLevel(), neighbourPos, currentTE.getBlockPos());
     if (hooked == null) {
       return;
     }
@@ -89,10 +91,7 @@ public abstract class RotationPropagatorMixin {
 
   @Inject(method = "handleRemoved", at = @At("HEAD"), cancellable = true, remap = false)
   private static void compacttunnels$handleRemoved(
-      Level level,
-      BlockPos pos,
-      KineticBlockEntity removedBE,
-      CallbackInfo ci) {
+      Level level, BlockPos pos, KineticBlockEntity removedBE, CallbackInfo ci) {
     ci.cancel();
     if (level.isClientSide || removedBE == null || removedBE.getTheoreticalSpeed() == 0) {
       return;
@@ -164,8 +163,7 @@ public abstract class RotationPropagatorMixin {
     }
   }
 
-  private static List<BlockPos> potentialNeighbourLocations(
-      Level level, KineticBlockEntity be) {
+  private static List<BlockPos> potentialNeighbourLocations(Level level, KineticBlockEntity be) {
     final List<BlockPos> neighbours = new ArrayList<>();
     final BlockPos blockPos = be.getBlockPos();
     if (!level.isLoaded(blockPos)) {

@@ -4,7 +4,6 @@ import dev.compactmods.compacttunnels.client.ClientRoomGroups;
 import dev.compactmods.compacttunnels.modules.compactmachines.RoomGroupDisplay;
 import dev.ftb.mods.ftbchunks.client.FTBChunksClientConfig;
 import dev.ftb.mods.ftbchunks.client.map.BiomeBlendMode;
-import dev.ftb.mods.ftbchunks.client.map.ColorsFromRegion;
 import dev.ftb.mods.ftbchunks.client.map.MapChunk;
 import dev.ftb.mods.ftbchunks.client.map.MapMode;
 import dev.ftb.mods.ftbchunks.client.map.MapRegion;
@@ -55,8 +54,7 @@ public abstract class RenderMapImageTaskMixin {
   protected abstract int[][] initWater(BiomeBlendMode blend, MapRegionData data);
 
   @Shadow
-  protected abstract Color4I getColor(
-      BiomeBlendMode blendMode, int[][] colors, int ax, int az);
+  protected abstract Color4I getColor(BiomeBlendMode blendMode, int[][] colors, int ax, int az);
 
   @Overwrite
   public void runMapTask() {
@@ -233,7 +231,11 @@ public abstract class RenderMapImageTaskMixin {
                   region.dimension.getManager().getBlockColor(data.getBlockIndex(index));
               Color4I col;
               final int by =
-                  getHeight(mapMode, waterHeightFactor, data.waterLightAndBiome[index], data.height[index]);
+                  getHeight(
+                      mapMode,
+                      waterHeightFactor,
+                      data.waterLightAndBiome[index],
+                      data.height[index]);
               final boolean hasWater = ((data.waterLightAndBiome[index] >> 15) & 1) != 0;
               blockPos.set(region.pos.x() * 512 + ax, by, region.pos.z() * 512 + az);
 
@@ -242,7 +244,9 @@ public abstract class RenderMapImageTaskMixin {
               } else if (mapMode == MapMode.BLOCKS) {
                 col = Color4I.rgb(data.getBlockIndex(index));
               } else if (mapMode == MapMode.LIGHT_SOURCES) {
-                col = ColorUtils.getLightMapPalette()[15][(data.waterLightAndBiome[index] >> 11) & 15];
+                col =
+                    ColorUtils.getLightMapPalette()[15][
+                        (data.waterLightAndBiome[index] >> 11) & 15];
               } else if ((claimBarUp && z == 0)
                   || (claimBarDown && z == 15)
                   || (claimBarLeft && x == 0)
@@ -279,7 +283,7 @@ public abstract class RenderMapImageTaskMixin {
                   col =
                       col.withTint(
                           ColorUtils.getLightMapPalette()[
-                                  (data.waterLightAndBiome[index] >> 11) & 15][15]
+                              (data.waterLightAndBiome[index] >> 11) & 15][15]
                               .withAlpha(230));
                 }
 
@@ -288,8 +292,7 @@ public abstract class RenderMapImageTaskMixin {
                     water = initWater(blend, data);
                   }
 
-                  col =
-                      col.withTint(getColor(blend, water, ax, az).withAlpha(waterVisibility));
+                  col = col.withTint(getColor(blend, water, ax, az).withAlpha(waterVisibility));
                 }
 
                 if (reducedColorPalette) {
@@ -310,13 +313,17 @@ public abstract class RenderMapImageTaskMixin {
                     getHeight(
                         mapMode,
                         waterHeightFactor,
-                        az == 0 ? waterLightAndBiomeN[ax] : data.waterLightAndBiome[ax + (az - 1) * 512],
+                        az == 0
+                            ? waterLightAndBiomeN[ax]
+                            : data.waterLightAndBiome[ax + (az - 1) * 512],
                         az == 0 ? heightN[ax] : data.height[ax + (az - 1) * 512]);
                 final int bw =
                     getHeight(
                         mapMode,
                         waterHeightFactor,
-                        ax == 0 ? waterLightAndBiomeW[az] : data.waterLightAndBiome[ax - 1 + az * 512],
+                        ax == 0
+                            ? waterLightAndBiomeW[az]
+                            : data.waterLightAndBiome[ax - 1 + az * 512],
                         ax == 0 ? heightW[az] : data.height[ax - 1 + az * 512]);
 
                 if (by > bn || by > bw) {
@@ -405,15 +412,13 @@ public abstract class RenderMapImageTaskMixin {
       return true;
     }
     final boolean isOwn =
-        chunk.getTeam().isPresent() && ownTeam.getTeamId().equals(chunk.getTeam().get().getTeamId());
+        chunk.getTeam().isPresent()
+            && ownTeam.getTeamId().equals(chunk.getTeam().get().getTeamId());
     return isOwn ? ownClaimedChunksOnMap : claimedChunksOnMap;
   }
 
   private List<RegionGroupOverlay> compacttunnels$buildGroupOverlays(
-      MapMode mapMode,
-      Team ownTeam,
-      boolean ownClaimedChunksOnMap,
-      boolean claimedChunksOnMap) {
+      MapMode mapMode, Team ownTeam, boolean ownClaimedChunksOnMap, boolean claimedChunksOnMap) {
     if (mapMode != MapMode.NONE && mapMode != MapMode.NIGHT) {
       return List.of();
     }
@@ -439,8 +444,7 @@ public abstract class RenderMapImageTaskMixin {
       if (minX >= maxX || minZ >= maxZ) {
         continue;
       }
-      final Color4I claimColor =
-          visible.team().getProperty(TeamProperties.COLOR).withAlpha(100);
+      final Color4I claimColor = visible.team().getProperty(TeamProperties.COLOR).withAlpha(100);
       final int fullClaimColor = ColorUtils.convertToNative(0xFF000000 | claimColor.rgb());
       overlays.add(
           new RegionGroupOverlay(

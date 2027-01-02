@@ -20,9 +20,7 @@ public final class TunnelNetwork {
     event
         .registrar("1")
         .playToServer(
-            CycleTunnelSidePayload.TYPE,
-            CycleTunnelSidePayload.STREAM_CODEC,
-            TunnelNetwork::handle)
+            CycleTunnelSidePayload.TYPE, CycleTunnelSidePayload.STREAM_CODEC, TunnelNetwork::handle)
         .playToClient(
             RoomGroupSyncPayload.TYPE,
             RoomGroupSyncPayload.STREAM_CODEC,
@@ -73,8 +71,7 @@ public final class TunnelNetwork {
         tunnel.onTunnelSideChanged(level, pos, state, nextState);
       }
     }
-    final int used =
-        roomCode == null ? 0 : TunnelClaims.used(level.getServer(), roomCode, block);
+    final int used = roomCode == null ? 0 : TunnelClaims.used(level.getServer(), roomCode, block);
 
     player.displayClientMessage(
         Component.translatableWithFallback(

@@ -44,3 +44,5 @@ pluginManagement {
 }
 
 rootProject.name = "compacttunnels"
+
+include("1.21.1-neoforge")

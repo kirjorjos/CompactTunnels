@@ -49,8 +49,7 @@ public final class CompactMachinesTunnels {
 
   public static final DeferredBlock<CapabilityTunnelBlock> CAPABILITY_TUNNEL =
       BLOCKS.register(
-          "capability_tunnel",
-          () -> new CapabilityTunnelBlock(TunnelBase.tunnelProperties()));
+          "capability_tunnel", () -> new CapabilityTunnelBlock(TunnelBase.tunnelProperties()));
 
   public static final DeferredItem<CapabilityTunnelItem> CAPABILITY_TUNNEL_ITEM =
       ITEMS.register(
@@ -85,8 +84,7 @@ public final class CompactMachinesTunnels {
   }
 
   private static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-    if (ModList.get().isLoaded("ftbchunks")
-        && event.getEntity() instanceof ServerPlayer player) {
+    if (ModList.get().isLoaded("ftbchunks") && event.getEntity() instanceof ServerPlayer player) {
       RoomGroupOps.onPlayerLogin(player);
     }
   }

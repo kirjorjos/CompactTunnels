@@ -4,12 +4,14 @@ import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEnti
 import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorPackage;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import dev.compactmods.machines.machine.block.BoundCompactMachineBlockEntity;
+import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -17,8 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -30,15 +30,13 @@ public final class ChainTunnelHooks {
   }
 
   @Nullable public static BlockEntity loadedBlockEntity(Level level, BlockPos pos) {
-    final LevelChunk chunk =
-        level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+    final LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
     return chunk == null ? null : chunk.getBlockEntity(pos);
   }
 
   @Nullable public static net.minecraft.world.level.block.state.BlockState loadedBlockState(
       Level level, BlockPos pos) {
-    final LevelChunk chunk =
-        level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+    final LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
     return chunk == null ? null : chunk.getBlockState(pos);
   }
 
@@ -168,8 +166,7 @@ public final class ChainTunnelHooks {
     final float length = (float) start.distanceTo(end);
     be.connectionStats.put(
         connection,
-        new ChainConveyorBlockEntity.ConnectionStats(
-            stats.tangentAngle(), length, start, end));
+        new ChainConveyorBlockEntity.ConnectionStats(stats.tangentAngle(), length, start, end));
   }
 
   @Nullable public static Vec3[] secondStrand(ChainConveyorBlockEntity be, BlockPos connection) {
@@ -231,8 +228,7 @@ public final class ChainTunnelHooks {
     return false;
   }
 
-  @Nullable
-  public static ChainConveyorBlockEntity.ConnectionStats incomingStats(
+  @Nullable public static ChainConveyorBlockEntity.ConnectionStats incomingStats(
       ChainConveyorBlockEntity be,
       BlockPos connection,
       @Nullable ChainConveyorBlockEntity.ConnectionStats base) {
@@ -246,9 +242,7 @@ public final class ChainTunnelHooks {
     final float direction =
         Mth.RAD_TO_DEG * (float) Mth.atan2(connection.getX(), connection.getZ());
     final float tangentAngle =
-        base != null
-            ? base.tangentAngle()
-            : direction + (be.getSpeed() < 0 ? 35f : -35f);
+        base != null ? base.tangentAngle() : direction + (be.getSpeed() < 0 ? 35f : -35f);
     return new ChainConveyorBlockEntity.ConnectionStats(tangentAngle, length, start, end);
   }
 
@@ -257,8 +251,7 @@ public final class ChainTunnelHooks {
     if (be == null || connection == null || be.getLevel() == null) {
       return fallback;
     }
-    if (tunnelAnchor(
-            be.getLevel(), be.getBlockPos().offset(connection), be.getBlockPos())
+    if (tunnelAnchor(be.getLevel(), be.getBlockPos().offset(connection), be.getBlockPos())
         == null) {
       return fallback;
     }
@@ -288,7 +281,8 @@ public final class ChainTunnelHooks {
       return true;
     }
 
-    if (!targetPos.closerThan(sourcePos, AllConfigs.server().kinetics.maxChainConveyorLength.get())) {
+    if (!targetPos.closerThan(
+        sourcePos, AllConfigs.server().kinetics.maxChainConveyorLength.get())) {
       return false;
     }
     if (targetPos.closerThan(sourcePos, 2.5)) {
@@ -335,10 +329,7 @@ public final class ChainTunnelHooks {
   }
 
   private static boolean hasTunnelConnectionEnd(
-      Level level,
-      BlockPos sourcePos,
-      BlockPos targetPos,
-      ChainConveyorBlockEntity source) {
+      Level level, BlockPos sourcePos, BlockPos targetPos, ChainConveyorBlockEntity source) {
     if (isTunnelEndpoint(source)) {
       return true;
     }

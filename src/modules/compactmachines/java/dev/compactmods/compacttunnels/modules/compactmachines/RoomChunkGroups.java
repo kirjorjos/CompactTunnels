@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
-import javax.annotation.Nullable;
 
 public final class RoomChunkGroups {
   private static final ConcurrentHashMap<ChunkDimPos, Optional<RoomGroup>> CACHE =

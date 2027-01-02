@@ -71,7 +71,8 @@ public abstract class ChunkTeamDataImplMixin {
         return ClaimResult.StandardProblem.DIMENSION_FORBIDDEN;
       }
 
-      final ClaimedChunkImpl newChunk = new ClaimedChunkImpl((ChunkTeamDataImpl) (Object) this, target);
+      final ClaimedChunkImpl newChunk =
+          new ClaimedChunkImpl((ChunkTeamDataImpl) (Object) this, target);
       newChunks.add(newChunk);
       if (target.equals(pos)) {
         requested = newChunk;
@@ -133,11 +134,11 @@ public abstract class ChunkTeamDataImplMixin {
     final RoomGroup group = RoomGroupOps.groupAt(manager, pos);
     final Set<ChunkDimPos> targets = group == null ? Set.of(pos) : group.chunks();
     final List<ClaimedChunkImpl> toUnclaim = new ArrayList<>();
-    final boolean canAdmin =
-        adminOverride && source.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    final boolean canAdmin = adminOverride && source.hasPermission(Commands.LEVEL_GAMEMASTERS);
     for (ChunkDimPos target : targets) {
       final ClaimedChunkImpl candidate = manager.getChunk(target);
-      if (candidate != null && (candidate.getTeamData() == (ChunkTeamDataImpl) (Object) this || canAdmin)) {
+      if (candidate != null
+          && (candidate.getTeamData() == (ChunkTeamDataImpl) (Object) this || canAdmin)) {
         toUnclaim.add(candidate);
       }
     }
@@ -186,8 +187,7 @@ public abstract class ChunkTeamDataImplMixin {
     final Set<ChunkDimPos> targets = group == null ? Set.of(pos) : group.chunks();
     final List<ClaimedChunkImpl> toLoad = new ArrayList<>();
     boolean groupAlreadyLoaded = false;
-    final boolean canAdmin =
-        adminOverride && source.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    final boolean canAdmin = adminOverride && source.hasPermission(Commands.LEVEL_GAMEMASTERS);
     for (ChunkDimPos target : targets) {
       final ClaimedChunkImpl candidate = manager.getChunk(target);
       if (candidate == null) {
@@ -256,8 +256,7 @@ public abstract class ChunkTeamDataImplMixin {
     final RoomGroup group = RoomGroupOps.groupAt(manager, pos);
     final Set<ChunkDimPos> targets = group == null ? Set.of(pos) : group.chunks();
     final List<ClaimedChunkImpl> toUnload = new ArrayList<>();
-    final boolean canAdmin =
-        adminOverride && source.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    final boolean canAdmin = adminOverride && source.hasPermission(Commands.LEVEL_GAMEMASTERS);
     for (ChunkDimPos target : targets) {
       final ClaimedChunkImpl candidate = manager.getChunk(target);
       if (candidate != null

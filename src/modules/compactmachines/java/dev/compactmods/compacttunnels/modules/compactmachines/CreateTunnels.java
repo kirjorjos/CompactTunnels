@@ -28,8 +28,7 @@ final class CreateTunnels {
       DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, TunnelConstants.MOD_ID);
 
   static final DeferredBlock<ChainTunnelBlock> CHAIN_TUNNEL =
-      BLOCKS.register(
-          "chain_tunnel", () -> new ChainTunnelBlock(TunnelBase.tunnelProperties()));
+      BLOCKS.register("chain_tunnel", () -> new ChainTunnelBlock(TunnelBase.tunnelProperties()));
 
   static final DeferredItem<ChainTunnelItem> CHAIN_TUNNEL_ITEM =
       ITEMS.register(

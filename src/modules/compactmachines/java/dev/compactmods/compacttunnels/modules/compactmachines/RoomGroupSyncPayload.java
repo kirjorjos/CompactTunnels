@@ -22,8 +22,7 @@ public record RoomGroupSyncPayload(
       ResourceKey.streamCodec(Registries.DIMENSION);
 
   public static final Type<RoomGroupSyncPayload> TYPE =
-      new Type<>(
-          ResourceLocation.fromNamespaceAndPath(TunnelConstants.MOD_ID, "room_group_sync"));
+      new Type<>(ResourceLocation.fromNamespaceAndPath(TunnelConstants.MOD_ID, "room_group_sync"));
 
   public static final StreamCodec<ByteBuf, RoomGroupSyncPayload> STREAM_CODEC =
       StreamCodec.of(

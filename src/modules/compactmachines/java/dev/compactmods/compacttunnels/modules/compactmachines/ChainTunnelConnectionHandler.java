@@ -53,7 +53,9 @@ final class ChainTunnelConnectionHandler {
     final boolean tunnel = state.getBlock() instanceof ChainTunnelBlock;
     final boolean real = state.getBlock() instanceof IChainConveyorBlock;
     boolean machineFace = false;
-    if (!real && clickFace != null && level.getBlockEntity(pos) instanceof BoundCompactMachineBlockEntity machine) {
+    if (!real
+        && clickFace != null
+        && level.getBlockEntity(pos) instanceof BoundCompactMachineBlockEntity machine) {
       if (level.isClientSide()) {
         machineFace = true;
       } else if (level instanceof ServerLevel serverLevel) {

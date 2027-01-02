@@ -29,11 +29,7 @@ public interface TunnelBase {
   DirectionProperty SIDE = DirectionProperty.create("side");
   DirectionProperty HORIZONTAL_SIDE =
       DirectionProperty.create(
-          "side",
-          Direction.NORTH,
-          Direction.EAST,
-          Direction.SOUTH,
-          Direction.WEST);
+          "side", Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
 
   default DirectionProperty sideProperty() {
     return SIDE;
@@ -56,8 +52,12 @@ public interface TunnelBase {
   }
 
   static BlockState defaultTunnelState(Block block) {
-    final DirectionProperty side = block instanceof TunnelBase tunnel ? tunnel.sideProperty() : SIDE;
-    return block.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(side, Direction.NORTH);
+    final DirectionProperty side =
+        block instanceof TunnelBase tunnel ? tunnel.sideProperty() : SIDE;
+    return block
+        .defaultBlockState()
+        .setValue(FACING, Direction.NORTH)
+        .setValue(side, Direction.NORTH);
   }
 
   static BlockState stateForPlacement(Block block, BlockPlaceContext context) {
@@ -85,8 +85,7 @@ public interface TunnelBase {
     return state;
   }
 
-  @Nullable
-  static BlockState wallState(
+  @Nullable static BlockState wallState(
       Block block, ServerLevel level, BlockPos pos, Direction facing, ItemStack stack) {
     final BlockState state = block.defaultBlockState().setValue(FACING, facing);
 
@@ -106,9 +105,7 @@ public interface TunnelBase {
     return state.setValue(sideProperty, side);
   }
 
-  @Nullable
-  default BlockState wallState(
-      ServerLevel level, BlockPos pos, Direction facing, ItemStack stack) {
+  @Nullable default BlockState wallState(ServerLevel level, BlockPos pos, Direction facing, ItemStack stack) {
     return TunnelBase.wallState((Block) this, level, pos, facing, stack);
   }
 
@@ -148,8 +145,7 @@ public interface TunnelBase {
         .getServer()
         .tell(
             new TickTask(
-                level.getServer().getTickCount() + 1,
-                () -> restoreShellWall(level, pos, facing)));
+                level.getServer().getTickCount() + 1, () -> restoreShellWall(level, pos, facing)));
   }
 
   static void invalidate(Level level, BlockPos pos) {

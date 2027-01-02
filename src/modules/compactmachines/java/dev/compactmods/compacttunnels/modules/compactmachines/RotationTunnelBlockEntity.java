@@ -1,7 +1,6 @@
 package dev.compactmods.compacttunnels.modules.compactmachines;
 
 import com.simibubi.create.content.kinetics.KineticNetwork;
-import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import dev.compactmods.machines.machine.block.BoundCompactMachineBlockEntity;
@@ -296,8 +295,7 @@ public class RotationTunnelBlockEntity extends GearboxBlockEntity
     super.setRemoved();
   }
 
-  @Nullable
-  RotationTunnelBlockEntity partner() {
+  @Nullable RotationTunnelBlockEntity partner() {
     if (!(level instanceof ServerLevel serverLevel)) {
       return null;
     }

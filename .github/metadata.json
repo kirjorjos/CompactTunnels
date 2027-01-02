@@ -1,0 +1,20 @@
+{
+  "types": [
+    "issues",
+    "issue-labels",
+    "rules",
+    "build",
+    "scripts",
+    "screenshots",
+    "lifecycle",
+    "release/gh"
+  ],
+  "loaders": ["neoforge"],
+  "build": {
+    "jdk": 21
+  },
+  "release": {
+    "prefix": "CompactTunnels-",
+    "nameFormat": "{loader}-{mc}-{version}.jar"
+  }
+}

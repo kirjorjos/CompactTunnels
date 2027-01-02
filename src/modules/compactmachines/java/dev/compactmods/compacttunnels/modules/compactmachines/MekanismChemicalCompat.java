@@ -28,7 +28,6 @@ final class MekanismChemicalCompat {
                           return farLevel.getCapability(chemical, pos, querySide);
                         })));
 
-
     event.registerBlockEntity(
         chemical,
         Machines.BlockEntities.MACHINE.get(),
@@ -39,9 +38,7 @@ final class MekanismChemicalCompat {
                     side,
                     (farLevel, pos, querySide) ->
                         farLevel.getCapability(chemical, pos, querySide))));
-
   }
-
 
   @Nullable private static IChemicalHandler wrap(@Nullable IChemicalHandler handler) {
     return handler == null ? null : new RadioactiveChemicalFilter(handler);
@@ -103,13 +100,17 @@ final class MekanismChemicalCompat {
           return delegate.insertChemical(tank, stack, action);
         }
         net.minecraft.core.Direction side = getUnderlyingSide();
-        java.lang.reflect.Method gt = sidedHandler.getClass().getMethod("getChemicalTanks", net.minecraft.core.Direction.class);
+        java.lang.reflect.Method gt =
+            sidedHandler
+                .getClass()
+                .getMethod("getChemicalTanks", net.minecraft.core.Direction.class);
         java.util.List tanks = (java.util.List) gt.invoke(sidedHandler, side);
         if (tank >= tanks.size()) {
           return delegate.insertChemical(tank, stack, action);
         }
         Object underlyingTank = tanks.get(tank);
-        mekanism.api.chemical.IChemicalTank iTank = (mekanism.api.chemical.IChemicalTank) underlyingTank;
+        mekanism.api.chemical.IChemicalTank iTank =
+            (mekanism.api.chemical.IChemicalTank) underlyingTank;
         ChemicalStack current = iTank.getStack();
         long capacity = iTank.getCapacity();
         long currentAmount = current.isEmpty() ? 0 : current.getAmount();
@@ -125,7 +126,10 @@ final class MekanismChemicalCompat {
             grown = current.copy();
             grown.grow(toAdd);
           }
-          java.lang.reflect.Method ssu = underlyingTank.getClass().getMethod("setStackUnchecked", mekanism.api.chemical.ChemicalStack.class);
+          java.lang.reflect.Method ssu =
+              underlyingTank
+                  .getClass()
+                  .getMethod("setStackUnchecked", mekanism.api.chemical.ChemicalStack.class);
           ssu.invoke(underlyingTank, grown);
         }
         return stack.copyWithAmount(stack.getAmount() - toAdd);
@@ -165,11 +169,15 @@ final class MekanismChemicalCompat {
         net.minecraft.core.Direction side = getUnderlyingSide();
         if (sidedHandler != null && side != null) {
           try {
-            java.lang.reflect.Method gt = sidedHandler.getClass().getMethod("getChemicalTanks", net.minecraft.core.Direction.class);
+            java.lang.reflect.Method gt =
+                sidedHandler
+                    .getClass()
+                    .getMethod("getChemicalTanks", net.minecraft.core.Direction.class);
             java.util.List tanks = (java.util.List) gt.invoke(sidedHandler, side);
             for (int t = 0; t < tanks.size() && !remaining.isEmpty(); t++) {
               Object underlyingTank = tanks.get(t);
-              mekanism.api.chemical.IChemicalTank iTank = (mekanism.api.chemical.IChemicalTank) underlyingTank;
+              mekanism.api.chemical.IChemicalTank iTank =
+                  (mekanism.api.chemical.IChemicalTank) underlyingTank;
               ChemicalStack current = iTank.getStack();
               if (!current.isEmpty() && !ChemicalStack.isSameChemical(current, remaining)) {
                 continue;
@@ -188,7 +196,10 @@ final class MekanismChemicalCompat {
                   grown = current.copy();
                   grown.grow(toAdd);
                 }
-                java.lang.reflect.Method ssu = underlyingTank.getClass().getMethod("setStackUnchecked", mekanism.api.chemical.ChemicalStack.class);
+                java.lang.reflect.Method ssu =
+                    underlyingTank
+                        .getClass()
+                        .getMethod("setStackUnchecked", mekanism.api.chemical.ChemicalStack.class);
                 ssu.invoke(underlyingTank, grown);
               }
               remaining = remaining.copyWithAmount(remaining.getAmount() - toAdd);

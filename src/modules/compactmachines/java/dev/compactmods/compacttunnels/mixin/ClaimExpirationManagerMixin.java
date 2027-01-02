@@ -1,18 +1,15 @@
 package dev.compactmods.compacttunnels.mixin;
 
+import dev.compactmods.compacttunnels.modules.compactmachines.RoomGroupOps;
 import dev.ftb.mods.ftbchunks.FTBChunks;
 import dev.ftb.mods.ftbchunks.FTBChunksWorldConfig;
 import dev.ftb.mods.ftbchunks.api.ChunkTeamData;
 import dev.ftb.mods.ftbchunks.api.ClaimedChunk;
-import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
+import dev.ftb.mods.ftbchunks.data.ChunkSyncInfo;
 import dev.ftb.mods.ftbchunks.data.ClaimExpirationManager;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkImpl;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl;
-import dev.ftb.mods.ftbchunks.data.ChunkSyncInfo;
-import dev.ftb.mods.ftbchunks.net.SendManyChunksPacket;
-import dev.compactmods.compacttunnels.modules.compactmachines.RoomGroupOps;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
-import dev.ftb.mods.ftbteams.data.ServerTeam;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -58,8 +55,10 @@ public abstract class ClaimExpirationManagerMixin {
   @Overwrite
   private void checkForIdleTeams(
       MinecraftServer server, final long now, Map<UUID, Collection<ClaimedChunk>> chunkMap) {
-    final long maxClaim = (long) (FTBChunksWorldConfig.MAX_IDLE_DAYS_BEFORE_UNCLAIM.get() * 86_400_000L);
-    final long maxForce = (long) (FTBChunksWorldConfig.MAX_IDLE_DAYS_BEFORE_UNFORCE.get() * 86_400_000L);
+    final long maxClaim =
+        (long) (FTBChunksWorldConfig.MAX_IDLE_DAYS_BEFORE_UNCLAIM.get() * 86_400_000L);
+    final long maxForce =
+        (long) (FTBChunksWorldConfig.MAX_IDLE_DAYS_BEFORE_UNFORCE.get() * 86_400_000L);
 
     if (maxClaim == 0L && maxForce == 0L) {
       return;

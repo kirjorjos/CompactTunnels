@@ -1,8 +1,8 @@
 package dev.compactmods.compacttunnels.modules.compactmachines;
 
+import dev.ftb.mods.ftbchunks.data.ChunkTeamDataImpl;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkImpl;
 import dev.ftb.mods.ftbchunks.data.ClaimedChunkManagerImpl;
-import dev.ftb.mods.ftbchunks.data.ChunkTeamDataImpl;
 import dev.ftb.mods.ftblibrary.math.ChunkDimPos;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -87,6 +87,7 @@ final class FtbcDevCommandSupport {
         player.server.getWorldPath(LevelResource.ROOT).resolve("compacttunnels-dev-group.txt");
     try {
       Files.writeString(out, line + "\n", StandardCharsets.UTF_8);
-    } catch (IOException ignored) { }
+    } catch (IOException ignored) {
+    }
   }
 }

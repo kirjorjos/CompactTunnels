@@ -23,7 +23,8 @@ public abstract class ChainConveyorVisualMixin {
         field.setAccessible(true);
         final Object value = field.get(visual);
         return value instanceof ChainConveyorBlockEntity be ? be : null;
-      } catch (NoSuchFieldException ignored) { } catch (ReflectiveOperationException | RuntimeException ignored) {
+      } catch (NoSuchFieldException ignored) {
+      } catch (ReflectiveOperationException | RuntimeException ignored) {
         return null;
       }
     }
